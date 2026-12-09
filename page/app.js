@@ -8,7 +8,8 @@ const getText = async (p) => { try { const r = await fetch(p, { cache: 'no-cache
 const SEALING = '<span class="tag gd">sealing now</span>';
 const WAITING = '<span class="tag gd">sealed · waiting for Simon\'s seal</span>';
 const PARTS = ['c1', 'a1', 'e1'];
-const LABELS = { c1: 'held answers that learning X changed (the fewest, across trials), then the trials in which the revert gave every one back', e1: 'probe outputs the erased customers influenced, before and after the erasure' };
+const SCOPE = { E1: 'Scope: the repository passed in; the name as written. Not outputs, logs, copies or other stores.' };
+const LABELS = { c1: 'held answers X changed in each trial, then trials in which the revert gave every one back, matching the old state exactly', a1: 'planted items, then those whose rows and adapter cells attribution named exactly (a consistency check of the ledger)', e1: 'probe outputs the erased customers influenced, before and after the erasure' };
 const S = { run: { c1: null, a1: null, e1: null }, gates: null, wages: {}, crystal: null };
 const bind = (key, text) => { for (const e of document.querySelectorAll(`[data-bind="${key}"]`)) e.textContent = text; };
 const money = (cents) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -18,11 +19,11 @@ function render() {
   const v = CLAIMS.verdicts(S.run), rc = CLAIMS.receipts(S.run), present = PARTS.filter((p) => S.run[p]);
   const waiting = S.run.e1 ? '' : `<div class="stat reveal"><div class="n"><span class="wait">waiting</span></div><div class="lab">E1, erasure: the claim, its bar and its control are sealed and pushed. The run waits for its owner. ${WAITING}</div><a class="src" href="https://github.com/sjgant80-hub/git-revert-for-ai/blob/main/CLAIMS.md">the sealed claim ↗</a></div>`;
   $('receipts').innerHTML = rc.length
-    ? rc.map((r, i) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(LABELS[present[i]] || r.label)}</div><a class="src" href="data/run-${present[i]}.json">receipt: the recorded ${present[i].toUpperCase()} run ↗</a></div>`).join('') + waiting
+    ? rc.map((r, i) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was.replace('+ of', ' or more of'))}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(LABELS[present[i]] || r.label)}</div><a class="src" href="data/run-${present[i]}.json">receipt: the recorded ${present[i].toUpperCase()} run ↗</a></div>`).join('') + waiting
     : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>${waiting}`;
-  $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span><span>Bar: ${esc(x.bar)}</span>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : WAITING}</div></div>`).join('');
+  $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span><span>Bar: ${esc(x.bar)}</span>${SCOPE[x.id] ? `<span>${esc(SCOPE[x.id])}</span>` : ''}${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : WAITING}</div></div>`).join('');
   const n = (p) => v.filter((x) => x.pass === p).length;
-  $('facet').innerHTML = `${n(true)} claims passed · ${n(false)} failed and kept · ${n(null)} sealed, waiting · point at a face`;
+  $('facet').innerHTML = `${n(true)} claims passed, self-checked · ${n(false)} failed and kept · ${n(null)} sealed, waiting · point at a face`;
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (v[i] ? (v[i].pass === true ? 1 : v[i].pass === false ? 3 : 2) : 0)));
   const g = S.gates;
   bind('gateKilled', g ? String(g.killed) : '0'); bind('gateTotal', g ? String(g.total) : '0'); bind('gateFiles', g ? String(Object.keys(g.files).length) : '0');
@@ -53,16 +54,16 @@ async function tryRevert() {
   const w = SYNTH.makeWorld(7, 6), facts = {}, deps = { check: SYNTH.check(facts) };
   const start = await RUN.build(w.episodes, deps), held = SYNTH.heldSet(11, 40), at0 = CHECKPOINT.latest(start.repo);
   const before = held.map((q) => SYNTH.behave(at0.state, q)), x = RUN.makeX(held, before, facts);
-  const learned = await RUN.build([x], deps, start.repo), now = CHECKPOINT.latest(learned.repo);
+  const learned = await RUN.build([x, ...SYNTH.makeWorld(7005, 1, 'later').episodes.slice(0, 2)], deps, start.repo), now = CHECKPOINT.latest(learned.repo);
   const after = held.map((q) => SYNTH.behave(now.state, q)), rev = await CHECKPOINT.revertBefore(learned.repo, 'learn-x');
   const back = CHECKPOINT.latest(rev.repo), reverted = held.map((q) => SYNTH.behave(back.state, q));
   const changed = held.filter((q, i) => after[i] !== before[i]).length, same = held.filter((q, i) => reverted[i] === before[i]).length;
   const rows = held.map((q, i) => ({ q, i })).filter(({ i }) => after[i] !== before[i]).slice(0, 6);
-  out.innerHTML = `${start.adopted} episodes learned, then <code>learn-x</code>. Held-out questions: ${held.length}.<br>`
+  out.innerHTML = `${start.adopted} episodes learned, then <code>learn-x</code> and two more. Held-out questions: ${held.length}, each with four possible answers numbered 0 to 3.<br>`
     + `<b>X changed ${changed} of ${held.length} answers.</b> After the revert, <b>${same} of ${held.length}</b> match what they were ${tick(same === held.length)}<br>`
     + `state before X <code>${esc(at0.version.slice(0, 12))}</code> · after X <code>${esc(now.version.slice(0, 12))}</code> · reverted <code>${esc(back.version.slice(0, 12))}</code> ${tick(back.version === at0.version)}<br>`
     + `ledger verifies after the revert ${tick((await CHECKPOINT.verifyRepo(rev.repo)).ok)}<br><br>`
-    + `Answers, for six of the questions X changed (question · before · after X · after the revert):<br>${rows.map(({ q, i }) => `<code>${esc(q.key)}</code>  ${before[i]} → ${after[i]} → ${reverted[i]}`).join('<br>')}`;
+    + `Answers, for six of the questions X changed (question · answer before · after X and two more · after the revert). What must hold is that the revert gives back the old answer, not which answer is right:<br>${rows.map(({ q, i }) => `<code>${esc(q.key)}</code>  ${before[i]} → ${after[i]} → ${reverted[i]}`).join('<br>')}`;
 }
 async function tryAttribute() {
   const out = $('tryOut');
@@ -103,11 +104,12 @@ function calc() {
   const mult = num('c-multiplier', 1), runHours = num('c-runHours', 40);
   const rows = SAVING.LINES.map((l) => {
     const get = (k) => { const e = document.getElementById(`c-${l.id}-${k}`); return e && e.value !== '' ? Number(e.value) : l[k]; };
-    return { l, saved: SAVING.saving(S.wages[l.staff], { perYear: get('perYear'), handMinutes: get('handMinutes'), toolMinutes: get('toolMinutes') }) };
+    const n = { perYear: get('perYear'), handMinutes: get('handMinutes'), toolMinutes: get('toolMinutes') };
+    return { l, n, saved: SAVING.saving(S.wages[l.staff], n) };
   });
   const sum = SAVING.total(rows.map((r) => r.saved).filter(Boolean));
   const loaded = sum ? Math.round(sum.cents * mult) : 0, own = S.wages['software-developers'] ? Math.round(runHours * S.wages['software-developers'].cents) : 0;
-  $('calcOut').innerHTML = rows.map((r) => `${esc(r.l.job)}: ${r.saved ? `${hours(r.saved.minutes)} saved, ${money(r.saved.cents)}` : 'check the numbers'}`).join('<br>') + `<br><b>By hand versus with it, over a year of those jobs at the counts above: ${sum ? `${hours(sum.minutes)} saved, ${money(loaded)} at your multiplier` : '—'}.</b><br>Less your own running cost (${esc(runHours)} hours of a software developer's time, ${money(own)}): <b>${sum ? `${money(loaded - own)} net` : '—'}</b>. Every count here is an assumption you can change.`;
+  $('calcOut').innerHTML = rows.map((r) => `${esc(r.l.job)}: ${esc(r.n.perYear)} a year, ${esc(r.n.handMinutes)} minutes by hand against ${esc(r.n.toolMinutes)} with it: ${r.saved ? `${hours(r.saved.minutes)} saved, ${money(r.saved.cents)}` : 'check the numbers'}`).join('<br>') + `<br><b>By hand versus with it, over a year of those jobs at the counts above: ${sum ? `${hours(sum.minutes)} saved, ${money(loaded)} at a multiplier of ${esc(mult)}` : '—'}.</b><br>Less your own running cost (${esc(runHours)} hours of a software developer's time, ${money(own)}): <b>${sum ? `${money(loaded - own)} net` : '—'}</b>. Every count here is an assumption you can change.`;
 }
 async function loadCalc() {
   for (const l of SAVING.LINES) { const t = await getText(`costs/bls-oews-${l.staff}.json`); S.wages[l.staff] = t ? COST.wageOf(t) : null; }

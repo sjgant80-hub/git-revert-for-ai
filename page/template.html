@@ -47,10 +47,11 @@ details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:v
     <p class="kline reveal">What it is</p>
     <h2 class="claim reveal">Your agent keeps learning. <b>Now you can take it back.</b></h2>
     <p class="lede reveal">An agent that learns from tickets, chats and customer records picks up mistakes and personal data it should not keep. Most have no undo. This gives what it has learned what code already has: version control, revert, and removal of one source.</p>
+    <p class="lede reveal">So far shown only on a made-up agent that learns step by step, checked by this page's own code, which anyone can re-run. Words are explained under How it works.</p>
     <div class="acts" style="margin-top:44px">
       <div class="act reveal"><span class="num">REVERT</span><h3>Back to before it learned X.</h3><p>Every learning step is a checkpoint in a hash-chained ledger. Go back to one and the agent answers exactly as it did, on every question you held out.</p></div>
       <div class="act reveal"><span class="num">ATTRIBUTE</span><h3>What did this item change?</h3><p>For any item the agent took in: the exact memory rows and adapter cells it moved, read off the checkpoints either side of it. Take out just that.</p></div>
-      <div class="act reveal"><span class="num">ERASE</span><h3>A customer gone, with evidence.</h3><p>Rebuild history without them, re-derive the agent from what is left, and keep a tombstone saying what was removed. Built and tested; its sealed run has not been made yet.</p></div>
+      <div class="act reveal"><span class="num">ERASE</span><h3>A customer gone, with evidence.</h3><p>Rebuild history without them, re-derive the agent from what is left, and keep a tombstone saying what was removed. Not yet demonstrated: it is built and unit-tested, but its sealed run has not been made.</p></div>
     </div>
   </div>
 </section>
@@ -175,13 +176,13 @@ details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:v
     <p class="kline reveal">For the people who buy it</p>
     <h2 class="claim reveal">What it does for <b>your business.</b></h2>
     <div class="acts" style="margin-top:36px">
-      <div class="act reveal"><span class="num">CEO · BOARD</span><h3>A bad lesson is a recoverable event.</h3><p>The failure mode of a learning agent is that nothing can be undone. Here a bad lesson is reverted in one step and the customer who asks to be forgotten can be, with a proof.</p></div>
-      <div class="act reveal"><span class="num">CFO</span><h3>Staff time, and exposure.</h3><p>The cost line below is worked out from published wages and counts you can change. The larger number is regulatory: the erasure right carries fines of up to 4% of worldwide turnover.</p></div>
+      <div class="act reveal"><span class="num">CEO · BOARD</span><h3>A bad lesson is a recoverable event.</h3><p>The failure mode of a learning agent is that nothing can be undone. Here a bad lesson is reverted in one step, and the erasure of a customer who asks to be forgotten is built, with its run still to come.</p></div>
+      <div class="act reveal"><span class="num">CFO</span><h3>Staff time, and a stated ceiling.</h3><p>The cost line below is worked out from published wages and counts you can change. The regulation's fine ceiling is a ceiling, not a forecast, and your counsel decides whether it applies to you.</p></div>
       <div class="act reveal"><span class="num">CTO · CISO · DPO</span><h3>Evidence, not assurance.</h3><p>A hash-chained ledger, a tombstone you can verify yourself from the name and your own records, and a library that makes no network call.</p></div>
     </div>
     <details class="honest reveal"><summary>The brochure: every role, the cost, the comparison, security, roll-out, support and the case for the board</summary><div class="in">
       <h3>What it does, in one paragraph</h3>
-      <p>It keeps what an AI agent has learned (its memory rows and its adapter deltas) under version control. Every learning step is a checkpoint you can return to exactly, every item can be traced to the rows and cells it moved, and a customer can be erased from memory, snapshots and adapter alike with a proof anyone can re-run.</p>
+      <p>It keeps what an AI agent has learned (its memory rows and its adapter deltas) under version control. Every learning step is a checkpoint you can return to exactly, and every item can be traced to the rows and cells it moved. Erasing a customer from memory, snapshots and adapter alike, with a proof anyone can re-run, is built for an agent whose learning adds up step by step; its sealed run has not been made yet.</p>
       <h3>Benefit by role</h3>
       <table><tr><th>Role</th><th>What changes</th></tr>
       <tr><td>CEO</td><td>The agent can be allowed to keep learning from live work, because a bad lesson can be reversed instead of retrained around. One decision, not a standing risk.</td></tr>
@@ -189,12 +190,13 @@ details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:v
       <tr><td>COO</td><td>An erasure request is a procedure with a result, not a project. The regulation's deadline is one month, extendable by two more for complex or numerous requests (Article 12(3)). The tool's run takes minutes; the calculator assumes an hour of human review per request.</td></tr>
       <tr><td>CTO</td><td>Checkpoint, branch and revert for learned state, next to the code's own. A ledger that fails loudly if a snapshot, an entry or a hash is touched (it detects tampering; it is not signed).</td></tr>
       <tr><td>CISO</td><td>Episodes from a source you do not trust can wait in escrow instead of being learned, and are applied only on a release. You supply the suspicion verdict. Everything is hashed; nothing here needs a key or a network.</td></tr>
-      <tr><td>Data-protection officer, legal</td><td>A tombstone that names the erased entity only by hash, counts what was removed, and is verifiable from the name and your own record. It states what it cannot reach.</td></tr>
+      <tr><td>Data-protection officer, legal</td><td>A tombstone that names the erased entity only by a hash (pseudonymous personal data: see Security), counts what was removed, and is verifiable from the name and your own record. It states what it cannot reach.</td></tr>
       <tr><td>ML and data teams</td><td>Attribution tells you which items moved which rows and cells, and which later items touched the same ground, so a revert can be one item, not the whole run.</td></tr></table>
       <h3>The cost line, from published wages</h3>
-      <p>Hours saved = times a year × (minutes by hand − minutes with it) ÷ 60. Dollars = hours × the U.S. Bureau of Labor Statistics' median hourly wage for that job's occupation (OEWS 2025, national, all industries: data scientists 15-2051, software developers 15-1252, compliance officers 13-1041), read from <code>costs/</code>. A median wage leaves out benefits and overhead: use the multiplier. The counts are <b>assumed</b>, not measured. Change any of them.</p>
+      <p>Hours saved = times a year × (minutes by hand − minutes with it) ÷ 60. Dollars = hours × the U.S. Bureau of Labor Statistics' median hourly wage for that job's occupation (OEWS 2025, national, all industries: <a href="https://data.bls.gov/timeseries/OEUN000000000000015205108">data scientists 15-2051</a>, <a href="https://data.bls.gov/timeseries/OEUN000000000000015125208">software developers 15-1252</a>, <a href="https://data.bls.gov/timeseries/OEUN000000000000013104108">compliance officers 13-1041</a>), read from the snapshots in <code>costs/</code>. A median wage leaves out benefits and overhead: use the multiplier. The counts are <b>assumed</b>, not measured. Change any of them.</p>
       <div class="calc" id="calc">Reading the wages.</div>
       <p id="calcOut" aria-live="polite">Working out the line.</p>
+      <p>Not priced here: the licence (none, MIT), integration, the Week 0 to 4 time, and the outside check your agent needs for its memory rows. Add them to the running cost above.</p>
       <h3>What you pay now, and what this is not</h3>
       <p>What it costs: no licence fee (MIT); integration, support and service levels are agreed per deployment. Today an incident is handled by people: find what the agent learned from the bad source, decide what to unpick, usually retrain or restore a whole backup, then write it up. An erasure request is handled by people searching memory stores, snapshots and fine-tuned weights, with no proof at the end. A model registry stores whole files; it does not say which rows and cells one item moved. A vector store can delete a row; it cannot say what an adapter learned from it. This does both and shows the result.</p>
       <h3>Security and data protection</h3>
@@ -204,7 +206,8 @@ details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:v
       <li>What the trace scan covers: the ledger, every snapshot, the escrow and the tombstones in the repository passed in, for the entity's name as written. It does not scan outputs, logs or other stores.</li>
       <li>The ledger detects an edit, a missing snapshot or a left-over one. It does not stop an operator with write access from rebuilding the whole chain: keep the head hash where they cannot reach it (the verifier takes it as an input). Signing and external anchoring are not built.</li>
       <li>Who may revert, erase or release is your application's decision. This records each checkpoint; it does not authenticate people or log who asked.</li>
-      <li>Memory is verified-only: a row no outside check has verified influences nothing.</li>
+      <li>Memory rows are verified-only: a row no outside check has verified influences nothing. Adapter deltas have no verification gate of their own: their controls are the four checks at commit and escrow, which needs a suspicion verdict from you.</li>
+      <li>It does not handle the exceptions in Article 17(3), notifying recipients under Article 19, or a request log against the one-month clock. Those stay in your process.</li>
       <li>The code is MIT licensed, with no licence fee, and its gate counts are in this page's source. Reports to the supplier through the site below.</li></ul>
       <h3>Fit, scale and failure modes</h3>
       <ul><li><b>What it fits.</b> An agent whose learning can be written as one episode per step: key and value memory rows, and a sparse delta on adapter weights. In this build the adapter is a sum, so an episode can be taken out by re-deriving from the rest. A real adapter trained by gradient steps is not a sum: removing a source means retraining it from the data that is left, and this build models that but has not been tested on a real model. A dense full fine-tune is not covered.</li>
@@ -222,6 +225,7 @@ details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:v
       <h3>Risks, answered straight</h3>
       <ul><li><b>"Your runs are on made-up data."</b> Yes. They show the kernels do what they say on a world a reader can check. Your acceptance test is the same run on your own agent's episodes; Week 3 is that.</li>
       <li><b>"Erasure is claimed, not run."</b> The erasure claim is sealed and pushed and its run waits for Simon's seal. It is shown as waiting, in gold, not as passed.</li>
+      <li><b>"Two passes are self-checked."</b> Each sealed run was made once, from the committed seal, and there is no earlier sealed run that failed. The bars, seeds and judging code are the supplier's own.</li>
       <li><b>"The checks and the runs are yours."</b> Yes: the verifier, the claims and the runs come from one supplier. Anyone can re-run them, which shows they are deterministic and match the claim, not that an independent party agrees. An independent re-run on your own data is the Week 3 and 4 job.</li>
       <li><b>"The detector for a poisoned source is not here."</b> Right: escrow takes a verdict and holds the episode. The detector that decides who is suspect is the immune kernel's, proven elsewhere, and its wiring and its error rates on your data are yours to measure.</li>
       <li><b>"Snapshots cost storage."</b> Yes: each version keeps a whole snapshot here. A production system would delta-encode; the checks do not change.</li>
