@@ -3,7 +3,8 @@
 This file is committed, with the seal (`SEAL.json`), before any run is made. The verdicts are worked out by
 `src/claims.mjs` from the recorded runs, and the bars in that file are the bars below, word for word. A claim that
 fails stays on the page, failed, in red. No bar is moved after a run, and no seed is chosen after a result: the seeds
-are in `scripts/run.mjs`, which is sealed too.
+are in `src/run.mjs` (`SEEDS`), which is sealed too. Practice runs, made while the kernels were built, used other seeds (4242,
+4343 and some small ones); the sealed seeds (1209100, 1209200, 1209300) were not run before the seal.
 
 ## What is built, and what is reused
 
