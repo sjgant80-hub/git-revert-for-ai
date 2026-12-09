@@ -150,6 +150,21 @@ test('erase refuses, whole, whatever it cannot do cleanly', async () => {
   assert.equal(await Promise.resolve(E.erase(both, 'cust-1', deps)).then((x) => 'repo' in x), false);
 });
 
+test('a revert after an erasure cannot bring the customer back', async () => {
+  const repo = await world(), r = await E.erase(repo, 'cust-1', deps);
+  for (let n = 0; n < r.repo.ledger.length; n++) {
+    const back = await L.revert(r.repo, n);
+    assert.equal(back.ok, true);
+    assert.equal(E.traces(back.repo, 'cust-1').total, 0, `revert to ${n}`);
+    assert.equal(canon(back.state).includes('cust-1'), false);
+  }
+  const before = await L.revertBefore(r.repo, 'c1');
+  assert.equal(canon(before.state).includes('cust-1'), false);
+  assert.equal(E.traces((await L.branch(r.repo, 2)).repo, 'cust-1').total, 0);
+  // the copy made before the erasure still holds them: that is outside the repository erasure was given
+  assert.ok(E.traces(repo, 'cust-1').total > 0);
+});
+
 test('verifyErasure: anyone can check it from the name and their own record', async () => {
   const repo = await world(), r = await E.erase(repo, 'cust-1', deps), src = without(['cust-1']);
   const v = await E.verifyErasure(r.repo, 'cust-1', src, probes, behave);

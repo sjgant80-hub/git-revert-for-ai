@@ -13,6 +13,9 @@ Version control, instant rollback and provable erasure for an agent that keeps l
 Every number is a receipt on the live page, re-derivable in your browser. A claim is written, committed and pushed
 before its run (the commit is the seal), and a failed claim stays on the page, in red.
 
+To run E1 once Simon has sealed it: `node scripts/grant-e1.mjs "<his own words>"` (writes `data/e1-grant.json` for this exact
+seal), then `node scripts/run.mjs e1`, commit `data/run-e1.json`, add `e1` to `data/published.json` and rebuild the page.
+
 ```
 node --test test/*.test.mjs     # the tests, the page build, the house standard
 node scripts/make-page.mjs      # build index.html from page/ and the kernels

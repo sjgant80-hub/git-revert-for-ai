@@ -6,6 +6,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const getJSON = async (p) => { try { const r = await fetch(p, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } };
 const getText = async (p) => { try { const r = await fetch(p, { cache: 'no-cache' }); return r.ok ? await r.text() : null; } catch { return null; } };
 const SEALING = '<span class="tag gd">sealing now</span>';
+const WAITING = '<span class="tag gd">sealed · waiting for Simon\'s seal</span>';
 const PARTS = ['c1', 'a1', 'e1'];
 const LABELS = { c1: 'held answers that learning X changed (the fewest, across trials), then the trials in which the revert gave every one back', e1: 'probe outputs the erased customers influenced, before and after the erasure' };
 const S = { run: { c1: null, a1: null, e1: null }, gates: null, wages: {}, crystal: null };
@@ -15,11 +16,11 @@ const hours = (minutes) => `${(minutes / 60).toLocaleString('en-US', { maximumFr
 
 function render() {
   const v = CLAIMS.verdicts(S.run), rc = CLAIMS.receipts(S.run), present = PARTS.filter((p) => S.run[p]);
-  const waiting = S.run.e1 ? '' : `<div class="stat reveal"><div class="n"><span class="wait">waiting</span></div><div class="lab">E1, erasure: sealed and pushed. Its run waits for Simon's seal. ${SEALING}</div></div>`;
+  const waiting = S.run.e1 ? '' : `<div class="stat reveal"><div class="n"><span class="wait">waiting</span></div><div class="lab">E1, erasure: the claim, its bar and its control are sealed and pushed. The run waits for its owner. ${WAITING}</div><a class="src" href="https://github.com/sjgant80-hub/git-revert-for-ai/blob/main/CLAIMS.md">the sealed claim ↗</a></div>`;
   $('receipts').innerHTML = rc.length
     ? rc.map((r, i) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(LABELS[present[i]] || r.label)}</div><a class="src" href="data/run-${present[i]}.json">receipt: the recorded ${present[i].toUpperCase()} run ↗</a></div>`).join('') + waiting
     : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>${waiting}`;
-  $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span><span>Bar: ${esc(x.bar)}</span>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span><span>Bar: ${esc(x.bar)}</span>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : WAITING}</div></div>`).join('');
   const n = (p) => v.filter((x) => x.pass === p).length;
   $('facet').innerHTML = `${n(true)} claims passed · ${n(false)} failed and kept · ${n(null)} sealed, waiting · point at a face`;
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (v[i] ? (v[i].pass === true ? 1 : v[i].pass === false ? 3 : 2) : 0)));
@@ -61,7 +62,7 @@ async function tryRevert() {
     + `<b>X changed ${changed} of ${held.length} answers.</b> After the revert, <b>${same} of ${held.length}</b> match what they were ${tick(same === held.length)}<br>`
     + `state before X <code>${esc(at0.version.slice(0, 12))}</code> · after X <code>${esc(now.version.slice(0, 12))}</code> · reverted <code>${esc(back.version.slice(0, 12))}</code> ${tick(back.version === at0.version)}<br>`
     + `ledger verifies after the revert ${tick((await CHECKPOINT.verifyRepo(rev.repo)).ok)}<br><br>`
-    + `${rows.map(({ q, i }) => `<code>${esc(q.key)}</code>  before ${before[i]} → after X ${after[i]} → reverted ${reverted[i]}`).join('<br>')}`;
+    + `Answers, for six of the questions X changed (question · before · after X · after the revert):<br>${rows.map(({ q, i }) => `<code>${esc(q.key)}</code>  ${before[i]} → ${after[i]} → ${reverted[i]}`).join('<br>')}`;
 }
 async function tryAttribute() {
   const out = $('tryOut');
@@ -75,8 +76,8 @@ async function tryAttribute() {
   const d = ATTRIBUTION.diff(CHECKPOINT.latest(repo).state, t.state), fp = ATTRIBUTION.footprint(item);
   const cells = (xs) => xs.map((x) => `<code>${esc(x.t)}[${esc(x.i)}]</code> ${x.by > 0 ? '+' : '−'}${Math.abs(x.by)}`).join(', ');
   out.innerHTML = `Item <code>plant-demo</code>, among ${w.episodes.length} others. It touches cells that earlier items moved, and later items touch them too.<br>`
-    + `<b>Attribution names</b> rows ${a.rows.map((r) => `<code>${esc(r)}</code>`).join(', ')} and cells ${cells(a.cells)}<br>`
-    + `what the item says it moved matches ${tick(a.exact)} · ${a.overlaps.length} later ${a.overlaps.length === 1 ? 'item' : 'items'} touched the same ground<br>`
+    + `<b>Attribution names</b> (from the two snapshots around the item) rows ${a.rows.map((r) => `<code>${esc(r)}</code>`).join(', ')} and cells ${cells(a.cells)}<br>`
+    + `the item's own account of what it moved agrees ${tick(a.exact)} (a cross-check, not the source) · ${a.overlaps.length} later ${a.overlaps.length === 1 ? 'item' : 'items'} touched the same ground<br>`
     + `taking it out alone moves ${d.rows.length} rows and ${d.cells.length} cells, which are exactly those ${tick(JSON.stringify(d.rows.map((r) => r.id)) === JSON.stringify(fp.rows) && d.cells.length === fp.cells.length)}`;
 }
 function rejudge() {
@@ -98,18 +99,21 @@ async function rerun() {
 
 // ── the cost line: published wages, assumed counts ──────────────────────────────────────────────────────────────
 function calc() {
+  const num = (id, d) => { const e = document.getElementById(id); return e && e.value !== '' && Number(e.value) >= 0 ? Number(e.value) : d; };
+  const mult = num('c-multiplier', 1), runHours = num('c-runHours', 40);
   const rows = SAVING.LINES.map((l) => {
     const get = (k) => { const e = document.getElementById(`c-${l.id}-${k}`); return e && e.value !== '' ? Number(e.value) : l[k]; };
     return { l, saved: SAVING.saving(S.wages[l.staff], { perYear: get('perYear'), handMinutes: get('handMinutes'), toolMinutes: get('toolMinutes') }) };
   });
   const sum = SAVING.total(rows.map((r) => r.saved).filter(Boolean));
-  $('calcOut').innerHTML = rows.map((r) => `${esc(r.l.job)}: ${r.saved ? `${hours(r.saved.minutes)}, ${money(r.saved.cents)}` : 'check the numbers'}`).join('<br>') + `<br><b>Together: ${sum ? `${hours(sum.minutes)}, ${money(sum.cents)} over a year of those jobs, at the assumed counts` : '—'}</b>`;
+  const loaded = sum ? Math.round(sum.cents * mult) : 0, own = S.wages['software-developers'] ? Math.round(runHours * S.wages['software-developers'].cents) : 0;
+  $('calcOut').innerHTML = rows.map((r) => `${esc(r.l.job)}: ${r.saved ? `${hours(r.saved.minutes)} saved, ${money(r.saved.cents)}` : 'check the numbers'}`).join('<br>') + `<br><b>By hand versus with it, over a year of those jobs at the counts above: ${sum ? `${hours(sum.minutes)} saved, ${money(loaded)} at your multiplier` : '—'}.</b><br>Less your own running cost (${esc(runHours)} hours of a software developer's time, ${money(own)}): <b>${sum ? `${money(loaded - own)} net` : '—'}</b>. Every count here is an assumption you can change.`;
 }
 async function loadCalc() {
   for (const l of SAVING.LINES) { const t = await getText(`costs/bls-oews-${l.staff}.json`); S.wages[l.staff] = t ? COST.wageOf(t) : null; }
   const ok = SAVING.LINES.every((l) => S.wages[l.staff]);
   $('calc').innerHTML = ok
-    ? `<span class="h">Job (staff, median hourly wage)</span><span class="h">Times a year</span><span class="h">Minutes by hand</span><span class="h">Minutes with it</span>` + SAVING.LINES.map((l) => `<span>${esc(l.job)} (${esc(l.staff.replace('-', ' '))}, $${(S.wages[l.staff].cents / 100).toFixed(2)} an hour, ${esc(S.wages[l.staff].year)})</span><input id="c-${l.id}-perYear" type="number" min="0" value="${l.perYear}" aria-label="${esc(l.job)}: times a year"><input id="c-${l.id}-handMinutes" type="number" min="0" value="${l.handMinutes}" aria-label="${esc(l.job)}: minutes by hand"><input id="c-${l.id}-toolMinutes" type="number" min="0" value="${l.toolMinutes}" aria-label="${esc(l.job)}: minutes with it">`).join('')
+    ? `<span class="h">Job (staff, median hourly wage)</span><span class="h">Times a year</span><span class="h">Minutes by hand</span><span class="h">Minutes with it</span>` + SAVING.LINES.map((l) => `<span>${esc(l.job)} (${esc(l.staff.replace('-', ' '))}, $${(S.wages[l.staff].cents / 100).toFixed(2)} an hour, ${esc(S.wages[l.staff].year)})</span><input id="c-${l.id}-perYear" type="number" min="0" value="${l.perYear}" aria-label="${esc(l.job)}: times a year"><input id="c-${l.id}-handMinutes" type="number" min="0" value="${l.handMinutes}" aria-label="${esc(l.job)}: minutes by hand"><input id="c-${l.id}-toolMinutes" type="number" min="0" value="${l.toolMinutes}" aria-label="${esc(l.job)}: minutes with it">`).join('') + `<span>Multiplier for benefits and overhead (1 = the wage alone)</span><input id="c-multiplier" type="number" min="0" step="0.1" value="1" aria-label="Multiplier for benefits and overhead"><span></span><span></span><span>Your own running cost: staff hours a year to run drills and keep the checker</span><input id="c-runHours" type="number" min="0" value="40" aria-label="Staff hours a year to run it"><span></span><span></span>`
     : 'The wage snapshots could not be read.';
   if (ok) calc();
 }
