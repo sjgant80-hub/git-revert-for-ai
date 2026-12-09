@@ -5,18 +5,18 @@
 //   LINES                  the three jobs: what each is, whose time it takes, and the assumed counts
 //   saving(wage, line)     → { minutes, cents }: perYear × (minutes by hand − minutes with the tool), at the wage
 //   total(rows)            → { minutes, cents } over every row
-// Whole numbers throughout (minutes, cents), so no rounding drifts. Pure and total: garbage gives null, never a throw.
+// Whole numbers throughout (minutes, cents), so no rounding drifts. Pure and total: garbage gives null, never a throw (a
+// value that cannot even be read is garbage too).
 export const LINES = Object.freeze([
   Object.freeze({ id: 'unpick', job: 'Find and unpick a bad learning episode', staff: 'data-scientists', perYear: 4, handMinutes: 2400, toolMinutes: 120 }),
   Object.freeze({ id: 'remove', job: 'Remove a customer from memory, snapshots and the adapter', staff: 'software-developers', perYear: 12, handMinutes: 960, toolMinutes: 60 }),
   Object.freeze({ id: 'prove', job: 'Prove the erasure to the data-protection officer', staff: 'compliance-officers', perYear: 12, handMinutes: 240, toolMinutes: 15 }),
 ]);
 const whole = (x) => Number.isInteger(x) && x >= 0;
-const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 
 export function saving(wage, line) {
   try {
-    if (!isObj(wage) || !isObj(line) || !whole(wage.cents) || ![line.perYear, line.handMinutes, line.toolMinutes].every(whole) || line.toolMinutes > line.handMinutes) return null;
+    if (!whole(wage.cents) || ![line.perYear, line.handMinutes, line.toolMinutes].every(whole) || line.toolMinutes > line.handMinutes) return null;
     const minutes = line.perYear * (line.handMinutes - line.toolMinutes);
     return { minutes, cents: Math.round((minutes * wage.cents) / 60) };
   } catch { return null; }
@@ -24,7 +24,7 @@ export function saving(wage, line) {
 
 export function total(rows) {
   try {
-    if (!Array.isArray(rows) || rows.some((r) => !isObj(r) || !whole(r.minutes) || !whole(r.cents))) return null;
+    if (!Array.isArray(rows) || rows.some((r) => !whole(r.minutes) || !whole(r.cents))) return null;
     return { minutes: rows.reduce((a, r) => a + r.minutes, 0), cents: rows.reduce((a, r) => a + r.cents, 0) };
   } catch { return null; }
 }
