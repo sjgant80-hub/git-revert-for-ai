@@ -99,6 +99,7 @@ details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:v
     <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
       <p><b>Made-up data, one small agent.</b> It says the kernels do what they say on that world, the way you can check. It does not say how your production model behaves.</p>
       <p><b>One sealed run is one sealed run.</b> Each claim was written, committed and pushed before its run, and the seeds were fixed in a sealed file first.</p>
+      <p><b>Revert and attribution are exact by design.</b> The ledger keeps whole snapshots, so a revert reads one back and attribution compares two. The runs show the code is right, and the control and the failure tests show it could have been caught if it were wrong. They are not a discovery that exactness is hard.</p>
       <p><b>A failed claim stays.</b> It is kept on this page, in red.</p>
       <p><b>Erasure reaches what is in the repository.</b> It cannot reach a copy made outside it, or weights a base model was trained on before.</p></div></details>
   </div>

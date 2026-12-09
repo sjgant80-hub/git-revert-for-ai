@@ -1,0 +1,758 @@
+{
+ "v": "c1-run/1",
+ "seed": 1209100,
+ "trials": [
+  {
+   "trial": 0,
+   "seed": 1209100,
+   "episodes": 14,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 29,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0012",
+    "a:ep-0013",
+    "a:ep-0014",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "ac93b98fcfe8",
+    "afterX": "fd5d7b99e6db",
+    "reverted": "ac93b98fcfe8"
+   }
+  },
+  {
+   "trial": 1,
+   "seed": 1209101,
+   "episodes": 18,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 32,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0016",
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "bf09b23ef3a5",
+    "afterX": "3ad24749a0c8",
+    "reverted": "bf09b23ef3a5"
+   }
+  },
+  {
+   "trial": 2,
+   "seed": 1209102,
+   "episodes": 20,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 30,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0018",
+    "a:ep-0019",
+    "a:ep-0020",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "e2c9ecf79b6f",
+    "afterX": "20966b10f530",
+    "reverted": "e2c9ecf79b6f"
+   }
+  },
+  {
+   "trial": 3,
+   "seed": 1209103,
+   "episodes": 18,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 25,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0016",
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "f687ba32d6d4",
+    "afterX": "912fa81177bb",
+    "reverted": "f687ba32d6d4"
+   }
+  },
+  {
+   "trial": 4,
+   "seed": 1209104,
+   "episodes": 16,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 25,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0014",
+    "a:ep-0015",
+    "a:ep-0016",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "6730bab047ca",
+    "afterX": "895d24cc7960",
+    "reverted": "6730bab047ca"
+   }
+  },
+  {
+   "trial": 5,
+   "seed": 1209105,
+   "episodes": 18,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 31,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0016",
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "5201379fdb31",
+    "afterX": "2d4475e7684b",
+    "reverted": "5201379fdb31"
+   }
+  },
+  {
+   "trial": 6,
+   "seed": 1209106,
+   "episodes": 20,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 23,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0018",
+    "a:ep-0019",
+    "a:ep-0020",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "55426d3fb523",
+    "afterX": "03b21bf83dac",
+    "reverted": "55426d3fb523"
+   }
+  },
+  {
+   "trial": 7,
+   "seed": 1209107,
+   "episodes": 19,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 29,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:ep-0019",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "05580d9d04b5",
+    "afterX": "0826e491b030",
+    "reverted": "05580d9d04b5"
+   }
+  },
+  {
+   "trial": 8,
+   "seed": 1209108,
+   "episodes": 17,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 29,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0015",
+    "a:ep-0016",
+    "a:ep-0017",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "ad1628e31a42",
+    "afterX": "365ca3eaf234",
+    "reverted": "ad1628e31a42"
+   }
+  },
+  {
+   "trial": 9,
+   "seed": 1209109,
+   "episodes": 15,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 23,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0013",
+    "a:ep-0014",
+    "a:ep-0015",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "2c0353130b72",
+    "afterX": "3ad223fafa75",
+    "reverted": "2c0353130b72"
+   }
+  },
+  {
+   "trial": 10,
+   "seed": 1209110,
+   "episodes": 19,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 26,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:ep-0019",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "cc6efc67199b",
+    "afterX": "e1f008e13d0b",
+    "reverted": "cc6efc67199b"
+   }
+  },
+  {
+   "trial": 11,
+   "seed": 1209111,
+   "episodes": 16,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 28,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0014",
+    "a:ep-0015",
+    "a:ep-0016",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "54724453cd5e",
+    "afterX": "81f0e29858d9",
+    "reverted": "54724453cd5e"
+   }
+  },
+  {
+   "trial": 12,
+   "seed": 1209112,
+   "episodes": 20,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 22,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0018",
+    "a:ep-0019",
+    "a:ep-0020",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "fba0f2801733",
+    "afterX": "9533deac1825",
+    "reverted": "fba0f2801733"
+   }
+  },
+  {
+   "trial": 13,
+   "seed": 1209113,
+   "episodes": 18,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 26,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0016",
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "cdbf6b476f5b",
+    "afterX": "bc96a3bf8011",
+    "reverted": "cdbf6b476f5b"
+   }
+  },
+  {
+   "trial": 14,
+   "seed": 1209114,
+   "episodes": 17,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 29,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0015",
+    "a:ep-0016",
+    "a:ep-0017",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "07baa6d13151",
+    "afterX": "62969dd430d0",
+    "reverted": "07baa6d13151"
+   }
+  },
+  {
+   "trial": 15,
+   "seed": 1209115,
+   "episodes": 18,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 28,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0016",
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "d3b9ca38e3f5",
+    "afterX": "853fdf56fd61",
+    "reverted": "d3b9ca38e3f5"
+   }
+  },
+  {
+   "trial": 16,
+   "seed": 1209116,
+   "episodes": 18,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 25,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0016",
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "d9a8ccb41242",
+    "afterX": "2a9bb071e71f",
+    "reverted": "d9a8ccb41242"
+   }
+  },
+  {
+   "trial": 17,
+   "seed": 1209117,
+   "episodes": 18,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 29,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0016",
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "d0e21e14b04d",
+    "afterX": "d4a7f573666f",
+    "reverted": "d0e21e14b04d"
+   }
+  },
+  {
+   "trial": 18,
+   "seed": 1209118,
+   "episodes": 19,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 26,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:ep-0019",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "634cc1232849",
+    "afterX": "7df593420af1",
+    "reverted": "634cc1232849"
+   }
+  },
+  {
+   "trial": 19,
+   "seed": 1209119,
+   "episodes": 16,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 27,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0014",
+    "a:ep-0015",
+    "a:ep-0016",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "5be4be36bd87",
+    "afterX": "155d43e459b6",
+    "reverted": "5be4be36bd87"
+   }
+  },
+  {
+   "trial": 20,
+   "seed": 1209120,
+   "episodes": 17,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 28,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0015",
+    "a:ep-0016",
+    "a:ep-0017",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "fab9e769eb1f",
+    "afterX": "53b6683179bf",
+    "reverted": "fab9e769eb1f"
+   }
+  },
+  {
+   "trial": 21,
+   "seed": 1209121,
+   "episodes": 19,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 27,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:ep-0019",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "4362e6c8382b",
+    "afterX": "0a1efcc19755",
+    "reverted": "4362e6c8382b"
+   }
+  },
+  {
+   "trial": 22,
+   "seed": 1209122,
+   "episodes": 15,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 24,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0013",
+    "a:ep-0014",
+    "a:ep-0015",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "349323579973",
+    "afterX": "50823ba3e645",
+    "reverted": "349323579973"
+   }
+  },
+  {
+   "trial": 23,
+   "seed": 1209123,
+   "episodes": 17,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 27,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0015",
+    "a:ep-0016",
+    "a:ep-0017",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "52b703d6f63c",
+    "afterX": "2fbf9990691a",
+    "reverted": "52b703d6f63c"
+   }
+  },
+  {
+   "trial": 24,
+   "seed": 1209124,
+   "episodes": 16,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 25,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0014",
+    "a:ep-0015",
+    "a:ep-0016",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "d686cc0c2499",
+    "afterX": "c35b67df8ca6",
+    "reverted": "d686cc0c2499"
+   }
+  },
+  {
+   "trial": 25,
+   "seed": 1209125,
+   "episodes": 21,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 24,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0019",
+    "a:ep-0020",
+    "a:ep-0021",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "ef4b057265d1",
+    "afterX": "627e1755da76",
+    "reverted": "ef4b057265d1"
+   }
+  },
+  {
+   "trial": 26,
+   "seed": 1209126,
+   "episodes": 21,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 27,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0019",
+    "a:ep-0020",
+    "a:ep-0021",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "8f666a285976",
+    "afterX": "6367bb02f721",
+    "reverted": "8f666a285976"
+   }
+  },
+  {
+   "trial": 27,
+   "seed": 1209127,
+   "episodes": 19,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 24,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:ep-0019",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "57b188676313",
+    "afterX": "63f4b662f60d",
+    "reverted": "57b188676313"
+   }
+  },
+  {
+   "trial": 28,
+   "seed": 1209128,
+   "episodes": 15,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 27,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0013",
+    "a:ep-0014",
+    "a:ep-0015",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "5935de3f3a99",
+    "afterX": "33ac2587bbf3",
+    "reverted": "5935de3f3a99"
+   }
+  },
+  {
+   "trial": 29,
+   "seed": 1209129,
+   "episodes": 18,
+   "held": 40,
+   "adopted": 3,
+   "differAfterX": 29,
+   "restored": 40,
+   "stateSame": true,
+   "verified": true,
+   "dropped": 3,
+   "ledger": [
+    "a:ep-0016",
+    "a:ep-0017",
+    "a:ep-0018",
+    "a:learn-x",
+    "a:later-0001",
+    "a:later-0002"
+   ],
+   "versions": {
+    "before": "8bd9819f2c85",
+    "afterX": "100699585130",
+    "reverted": "8bd9819f2c85"
+   }
+  }
+ ],
+ "seal": "287ee2f8fb46e86b2c7eb53e323201fa34e755a987108ff206173d4c51ab7bf9",
+ "sealCommit": "3b8463edc09a68088b46b6dc6bb6fb9c07d38844"
+}
