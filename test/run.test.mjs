@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import * as R from '../src/run.mjs';
 import K from '../src/claims.mjs';
 import { canon } from '../vendor/organs/genome-spec.mjs';
+import { targeted } from '../src/attribution.mjs';
 
 const sha = (x) => createHash('sha256').update(canon(x)).digest('hex');
 const own = (x) => x.status === 'adopted' && x.rowsMatch && x.cellsMatch && x.exact && x.targeted;
@@ -53,7 +54,7 @@ test('A1 on a small world: each planted item named exactly, the rest named for w
 
 test('E1 on a small world: erased customers influence nothing, the others still do, the naive erasers are refused', async () => {
   const e = await R.runE1(7000, ['cust-0001', 'cust-0003'], ['cust-0002'], 5, ['cust-0003', 'cust-0004']);
-  assert.equal(sha(e), '8f968236993a5370f612a71681ebeef83d75a0f20be0f040aae5770c5ea99e4e');
+  assert.equal(sha(e), 'd8b050a7e63a6aec8906c8b1e6b26c175946e7d5007f86e53afe42f568c35f95');
   assert.equal(e.v, 'e1-run/1');
   assert.equal(e.episodes, 17);
   assert.equal(e.escrowed, 2);
@@ -69,6 +70,7 @@ test('E1 on a small world: erased customers influence nothing, the others still 
   assert.deepEqual(e.naive.map((n) => n.kind), ['rows', 'rows', 'history', 'history']);
   assert.deepEqual(e.naive[0].failed, ['repository', 'tombstone', 'traces', 'rederived', 'influence'], 'deleting rows and leaving the adapter is caught by the re-derivation');
   assert.deepEqual(e.naive[2].failed, ['repository', 'tombstone', 'traces'], 'a clean state with the history left behind is caught by the trace scan');
+  assert.deepEqual(e.naive.map((n) => n.left), [{ episodes: 0, rows: 0, cells: 9, outputs: 3 }, { episodes: 0, rows: 0, cells: 6, outputs: 1 }, { episodes: 0, rows: 0, cells: 0, outputs: 0 }, { episodes: 0, rows: 0, cells: 0, outputs: 0 }], 'what the naive eraser left: adapter cells that still move outputs');
   assert.equal(sha(await R.runE1(7000, ['cust-0001', 'cust-0003'], ['cust-0002'], 5, ['cust-0003', 'cust-0004'])), sha(e));
   // the sealed defaults
   const d = await R.runE1(7100);
@@ -77,4 +79,36 @@ test('E1 on a small world: erased customers influence nothing, the others still 
   assert.equal(d.naive.length, 8);
   assert.equal(d.escrowed, 4);
   assert.equal(K.verdicts({ e1: d })[2].pass, true, K.verdicts({ e1: d })[2].result);
+});
+
+test('the seeds are fixed in the file, before any run, and the helpers the page uses are the ones the runs use', async () => {
+  assert.deepEqual(R.SEEDS, { c1: 1209100, a1: 1209200, e1: 1209300 });
+  assert.equal(Object.isFrozen(R.SEEDS), true);
+  assert.equal(typeof R.default.runC1, 'function');
+  assert.deepEqual(Object.keys(R.default).sort(), ['SEEDS', 'build', 'makeX', 'plant', 'runA1', 'runC1', 'runE1']);
+});
+
+test('a revert that does not hold is recorded as a failure, not hidden', async () => {
+  const none = (await R.runC1(5000, 1, 4, { revert: async () => ({ ok: false, why: 'x' }) })).trials[0];
+  assert.deepEqual([none.restored, none.stateSame, none.verified, none.dropped, none.versions.reverted], [0, false, false, -1, null]);
+  const refused = (await R.runC1(5000, 1, 4, { revert: async (repo) => ({ ok: false, repo }) })).trials[0];
+  assert.deepEqual([refused.restored, refused.stateSame, refused.verified, refused.dropped], [0, false, false, -1], 'a refusal is a failure even when it hands a good repository back');
+  const same = (await R.runC1(5000, 1, 4, { revert: async (repo) => ({ ok: true, repo, dropped: [] }) })).trials[0];
+  assert.deepEqual([same.restored, same.stateSame, same.verified, same.dropped, same.differAfterX], [12, false, true, 0, 28], 'a revert that changes nothing restores only the answers X had not changed');
+  assert.equal(same.versions.reverted, same.versions.afterX);
+  for (const t of [none, refused, same]) assert.equal(K.verdicts({ c1: { trials: Array.from({ length: 30 }, () => t) } })[0].pass, false);
+});
+
+test('attribution that does not hold is recorded as a failure, not hidden', async () => {
+  const flags = (a) => [...a.planted, ...a.unrelated].map((x) => [x.rowsMatch, x.cellsMatch, x.exact, x.targeted]);
+  const refuse = await R.runA1(6000, 4, 6, { targeted: () => ({ ok: false }) });
+  assert.equal(flags(refuse).every((f) => f[0] && f[1] && f[2] && !f[3]), true, 'a targeted revert that is refused names nothing');
+  const wrong = (f) => (repo, id) => { const t = targeted(repo, id), s = JSON.parse(JSON.stringify(t.state)); f(s, id); return { ok: true, state: s }; };
+  const cells = await R.runA1(6000, 4, 6, { targeted: wrong((s) => { delete s.cells.W; }) });
+  assert.equal(flags(cells).every((f) => f[0] && f[1] && f[2] && !f[3]), true, 'taking out more cells than it moved');
+  const rows = await R.runA1(6000, 4, 6, { targeted: wrong((s, id) => { delete s.rows[Object.keys(s.rows).find((r) => !r.startsWith(id + '.'))]; }) });
+  assert.equal(flags(rows).every((f) => f[0] && f[1] && f[2] && !f[3]), true, 'taking out another items row');
+  const fine = await R.runA1(6000, 4, 6, { targeted });
+  assert.equal(flags(fine).every((f) => f[0] && f[1] && f[2] && f[3]), true);
+  assert.equal(K.verdicts({ a1: cells })[1].pass, false);
 });

@@ -1,0 +1,38 @@
+{
+ "v": "git-revert-for-ai/costs/1",
+ "sources": [
+  {
+   "id": "bls-oews-compliance-officers",
+   "file": "costs/bls-oews-compliance-officers.json",
+   "publisher": "U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics (public API v1)",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000013104108",
+   "series": "OEUN000000000000013104108: national, all industries, median hourly wage, 2025",
+   "fetched": "2026-12-09",
+   "bytes": 374,
+   "sha256": "4ce009a0f5f6a240fceb6fa26a54ccf804b6cc14952713bd0af76f9af520cbc6",
+   "terms": "BLS data are in the public domain; cite the Bureau of Labor Statistics."
+  },
+  {
+   "id": "bls-oews-data-scientists",
+   "file": "costs/bls-oews-data-scientists.json",
+   "publisher": "U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics (public API v1)",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000015205108",
+   "series": "OEUN000000000000015205108: national, all industries, median hourly wage, 2025",
+   "fetched": "2026-12-09",
+   "bytes": 374,
+   "sha256": "36fb0774e4c5297b8558b0f5b2b40e00461a97cb2221dbec6b1f169029cec3e9",
+   "terms": "BLS data are in the public domain; cite the Bureau of Labor Statistics."
+  },
+  {
+   "id": "bls-oews-software-developers",
+   "file": "costs/bls-oews-software-developers.json",
+   "publisher": "U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics (public API v1)",
+   "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000015125208",
+   "series": "OEUN000000000000015125208: national, all industries, median hourly wage, 2025",
+   "fetched": "2026-12-09",
+   "bytes": 374,
+   "sha256": "a60db24848ee6e72a9d8a6fc6834d0231712681926a410e2d769af4a82f8cb90",
+   "terms": "BLS data are in the public domain; cite the Bureau of Labor Statistics."
+  }
+ ]
+}

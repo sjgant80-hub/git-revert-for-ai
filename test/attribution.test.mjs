@@ -115,6 +115,14 @@ test('attribute: it does not take the episode\'s word for it', async () => {
   bad(A.attribute(sneaky, 'nope'), /not data attribution can read/);
 });
 
+test('a refusal that borrows the name of a snapshot is still not an adopted item', async () => {
+  const repo = await repoOf('t', trio());
+  const x = clone((await L.checkpoint(repo, ep('lie', 'c', [['a', 'k', 1, true]], {}), { check: () => false })).repo), last = x.ledger[x.ledger.length - 1];
+  assert.equal(last.verdict, 'hibernated');
+  last.version = x.ledger[3].version; last.episode = 'e3';
+  assert.deepEqual(A.attribute(x, 'e1').overlaps.map((o) => o.ep), ['e2', 'e3'], 'listed once, as the adopted item it is, not again for the refusal');
+});
+
 test('targeted: take one episode out and keep the rest, so a revert is not total', async () => {
   const repo = await repoOf('t', trio());
   const t = A.targeted(repo, 'e2');

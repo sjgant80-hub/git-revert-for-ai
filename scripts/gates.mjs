@@ -11,12 +11,14 @@ export const GATED = [
   ['src/erasure.mjs', ['test/erasure.test.mjs']],
   ['src/synth.mjs', ['test/synth.test.mjs']],
   ['src/run.mjs', ['test/run.test.mjs']],
+  ['src/saving.mjs', ['test/saving.test.mjs']],
   ['src/claims.mjs', ['test/claims.test.mjs']],
   ['genome/cell.mjs', ['test/page.test.mjs']],
 ];
 export const NOTHING_TO_MUTATE = {
   'genome/io.mjs, judge.mjs, lane.mjs, health.mjs, tombstone.mjs': "the estate genome's hook template, byte for byte; gated in estate-genome",
   'vendor/organs/roll.mjs, genome-spec.mjs': 'the roll engine and its sealed contract, byte for byte from house-standard (d75ace0); gated there, mutation CLEAN',
+  'vendor/organs/cost.mjs': 'the assertion store's cost kernel (wage parser), byte for byte from assertion-store (49f4796); gated there, mutation CLEAN',
   'vendor/organs/escrow.mjs': 'the immune kernel\'s escrow, byte for byte from sovereign-mind (7d62fe0); gated there, mutation CLEAN',
   'vendor/house/**': 'the house kit and its ship gate, byte for byte; gated in house-standard',
 };

@@ -33,11 +33,7 @@ export function rng(seed) {
 }
 
 export const liking = (key, l) => fnv(`base|${key}|${l}`) % 10;
-export function baseAnswer(key) {
-  let best = 0;
-  for (let l = 1; l < L; l++) if (liking(key, l) > liking(key, best)) best = l;
-  return best;
-}
+export const baseAnswer = (key) => Array.from({ length: L }, (_, l) => l).sort((a, b) => liking(key, b) - liking(key, a) || a - b)[0];
 /** truth(key): a private key (p-…) is a fact the base had wrong, the rest are fixed by the key alone. */
 export const truth = (key) => (String(key).startsWith('p-') ? (baseAnswer(key) + 1) % L : fnv('truth|' + key) % L);
 /** check(facts) → the outside checker: a row is verified when it says what is true, or what the facts say is now true. */

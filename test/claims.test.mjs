@@ -88,6 +88,8 @@ test('E1: nothing left of the customer, the control still influences, the naive 
     ['proof at end short', (x) => x.sequence.provedAtEnd.pop()], ['a proof at the end failed', (x) => { x.sequence.provedAtEnd[3] = false; }], ['proof at end over', (x) => x.sequence.provedAtEnd.push(true)],
     ['tombstones', (x) => { x.sequence.tombstones = 3; }], ['no sequence', (x) => { delete x.sequence; }], ['a sequence entry not true', (x) => { x.sequence.erased[0] = 1; }],
   ]);
+  const once = e1(); once.people.forEach((p) => { p.outputsBefore = 1; });
+  assert.equal(pass({ e1: once }, 2), true, 'one output influenced before is enough');
   const v = K.verdicts({ e1: (() => { const x = e1(); x.people[0].proved = false; x.stay[0].same = true; x.naive[0].rejected = false; return x; })() })[2];
   assert.equal(v.result, '3 of 4 erased customers influence nothing by re-derivation; 3 of 4 customers not erased still influence; 7 of 8 naive erasures refused');
   assert.equal(K.verdicts({ e1: {} })[2].pass, false);

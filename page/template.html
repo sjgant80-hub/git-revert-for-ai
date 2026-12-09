@@ -9,52 +9,213 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 /*HOUSE_CSS*/
+details.honest .in h3{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin:22px 0 8px}
+details.honest .in ol,details.honest .in ul{margin:0 0 10px;padding-left:20px}details.honest .in li{margin:0 0 6px}
+details.honest .in table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 12px}
+details.honest .in th,details.honest .in td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line2);padding:8px 8px 8px 0}
+details.honest .in th{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:var(--cyan)}
+.steps{counter-reset:s;list-style:none;margin:30px 0 0;padding:0;max-width:760px}
+.steps li{counter-increment:s;position:relative;padding:14px 0 14px 54px;border-bottom:1px solid var(--line2);color:var(--soft);font-size:15px;line-height:1.55}
+.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--cyan);color:var(--cyan);font:600 14px/32px var(--mono);text-align:center}
+.steps li b{color:var(--ink)}
+.diagram{display:block;width:100%;max-width:880px;height:auto;margin:30px auto 0}
+.glass .out{white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;line-height:1.6;min-height:24px}
+.glass .row{flex-wrap:wrap;gap:10px}
+.tick{color:var(--cyan)}.cross{color:var(--red)}
+.calc{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px 10px;font-size:13px;align-items:center;margin:8px 0 12px}
+.calc input{width:100%;background:#02070c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:7px 8px;font:500 13px var(--mono)}
+.calc .h{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media(max-width:720px){.calc{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
 <header class="hero" id="top">
-  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's claims: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's claims: cyan when it passed, red when it failed, gold while it is sealed and waiting."></canvas>
   <div class="hero-shade"></div>
   <div class="wrap">
     <p class="eyebrow">AI Native Solutions · Git Revert for AI</p>
     <h1>Git Revert for AI, <em>proven.</em></h1>
     <p class="sub">Version control, instant rollback and provable erasure for an agent that keeps learning.</p>
-    <div class="cta"><a class="btn primary" href="#result">See the result →</a><a class="btn ghost" href="#glass">Judge it yourself</a></div>
+    <div class="cta"><a class="btn primary" href="#result">See the receipts →</a><a class="btn ghost" href="#glass">Try it in this tab</a></div>
   </div>
   <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
 </header>
 
-<section class="pad" id="result">
+<section class="pad" id="what">
+  <div class="wrap">
+    <p class="kline reveal">What it is</p>
+    <h2 class="claim reveal">Your agent keeps learning. <b>Now you can take it back.</b></h2>
+    <p class="lede reveal">An agent that learns from tickets, chats and customer records picks up mistakes and personal data it should not keep. Until now there was no undo. This gives what it has learned the three things code has had for decades.</p>
+    <div class="acts" style="margin-top:44px">
+      <div class="act reveal"><span class="num">REVERT</span><h3>Back to before it learned X.</h3><p>Every learning step is a checkpoint in a hash-chained ledger. Go back to one and the agent answers exactly as it did, on every question you held out.</p></div>
+      <div class="act reveal"><span class="num">ATTRIBUTE</span><h3>What did this item change?</h3><p>For any item the agent took in: the exact memory rows and adapter cells it moved, read off the checkpoints either side of it. Take out just that.</p></div>
+      <div class="act reveal"><span class="num">ERASE</span><h3>A customer gone, and proven.</h3><p>Rebuild history without them, re-derive the agent from what is left, and hold a tombstone that says what was removed. Built and gated; its run waits for Simon's seal.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pad alt" id="result">
   <div class="wrap">
     <p class="kline reveal">The result</p>
-    <h2 class="claim reveal">One sealed run. <b>Every number re-derived here.</b></h2>
+    <h2 class="claim reveal">Sealed runs. <b>Every number re-derived here.</b></h2>
     <div class="stats" id="receipts">Sealing now.</div>
   </div>
 </section>
 
-<section class="pad alt" id="claims">
+<section class="pad" id="claims">
   <div class="wrap">
     <p class="kline reveal">The claims, written down first</p>
-    <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
+    <h2 class="claim reveal">The pass marks were fixed <b>before each run.</b></h2>
     <div class="stack reveal" id="claimStack">Sealing now.</div>
+    <p class="lede reveal">Each claim names its control: the case that must come out the other way, or the test could not have failed. A claim that fails stays here, in red.</p>
+  </div>
+</section>
+
+<section class="pad alt" id="start">
+  <div class="wrap">
+    <p class="kline reveal">Start here</p>
+    <h2 class="claim reveal">Five steps. <b>No install.</b></h2>
+    <ol class="steps reveal">
+      <li><b>Press "Learn X, then revert it"</b> below. A small made-up agent learns a batch of facts, then something new, and then is taken back.</li>
+      <li><b>Compare the three columns.</b> Before, after learning X, and after the revert. The last must equal the first, every row, and the state hash must match.</li>
+      <li><b>Press "Name what an item changed".</b> An item is planted among others that touch the same adapter cells. Attribution names exactly its rows and cells.</li>
+      <li><b>Press "Make the sealed runs again here".</b> Your browser rebuilds the recorded runs from their seeds and compares them byte for byte.</li>
+      <li><b>Open "How it works", the blueprint and the brochure for your role</b>, below. Or write to AI Native Solutions through the site in the footer.</li>
+    </ol>
   </div>
 </section>
 
 <section class="pad proof" id="glass">
   <div class="wrap">
-    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
-    <p class="sub2 reveal">Your browser reads the recorded run and rules on every claim with the same gated code.</p>
-    <div class="glass reveal" style="text-align:left"><h3>Judge the run in this tab</h3><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Do it yourself.</span></h2>
+    <p class="sub2 reveal">Everything below runs the same gated kernels the sealed runs used, in this tab, on made-up data.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Run it in this tab</h3>
+      <div class="row"><button id="tryRevert" class="btn primary" type="button">Learn X, then revert it</button><button id="tryAttribute" class="btn primary" type="button">Name what an item changed</button></div>
+      <p class="out" id="tryOut" aria-live="polite">Press a button. Nothing leaves your device.</p>
+      <div class="row"><button id="rejudge" class="btn ghost" type="button">Judge it again</button><button id="rerun" class="btn ghost" type="button">Make the sealed runs again here</button></div>
+      <p class="out" id="rejudgeOut" aria-live="polite">Judging again reads the recorded runs. Making them again takes about a minute.</p>
+    </div>
     <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
-      <p><b>One sealed run is one sealed run.</b> It says nothing about other inputs.</p>
-      <p><b>Nothing is claimed early.</b> A claim with no run behind it says "sealing now".</p>
-      <p><b>A failed claim stays.</b> It is kept on this page, in red.</p></div></details>
+      <p><b>Made-up data, one small agent.</b> It says the kernels do what they say on that world, the way you can check. It does not say how your production model behaves.</p>
+      <p><b>One sealed run is one sealed run.</b> Each claim was written, committed and pushed before its run, and the seeds were fixed in a sealed file first.</p>
+      <p><b>A failed claim stays.</b> It is kept on this page, in red.</p>
+      <p><b>Erasure reaches what is in the repository.</b> It cannot reach a copy made outside it, or weights a base model was trained on before.</p></div></details>
+  </div>
+</section>
+
+<section class="pad" id="how">
+  <div class="wrap">
+    <p class="kline reveal">How it works</p>
+    <h2 class="claim reveal">A ledger of what was learned. <b>Four moves on it.</b></h2>
+    <svg class="diagram reveal" viewBox="0 0 880 250" role="img" aria-label="A row of checkpoints from the seed through episodes one, two, X, and two more. An arrow loops back from the end to the checkpoint before X, labelled revert. A second row shows erase: the same row without the customer's episodes, rebuilt.">
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="#c9d6e2">
+        <g stroke="#1a2c3f" fill="#06111b"><rect x="14" y="34" width="96" height="44" rx="10"/><rect x="146" y="34" width="96" height="44" rx="10"/><rect x="278" y="34" width="96" height="44" rx="10"/><rect x="410" y="34" width="96" height="44" rx="10" stroke="#ffcf6a"/><rect x="542" y="34" width="96" height="44" rx="10"/><rect x="674" y="34" width="96" height="44" rx="10"/></g>
+        <g text-anchor="middle"><text x="62" y="60">seed</text><text x="194" y="60">episode 1</text><text x="326" y="60">episode 2</text><text x="458" y="60" fill="#ffcf6a">learn X</text><text x="590" y="60">later 1</text><text x="722" y="60">later 2</text></g>
+        <g stroke="#49e8c8" fill="none" stroke-width="1.5"><path d="M110 56 H146"/><path d="M242 56 H278"/><path d="M374 56 H410"/><path d="M506 56 H542"/><path d="M638 56 H674"/></g>
+        <path d="M722 82 C722 150 330 150 326 86" stroke="#ff6b6b" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="420" y="136" fill="#ff6b6b">revert to before X: the same state, byte for byte</text>
+        <text x="14" y="20" fill="#7d93a8">each box: a snapshot, its hash, the episode, its four checks</text>
+        <g stroke="#1a2c3f" fill="#06111b"><rect x="14" y="184" width="96" height="44" rx="10"/><rect x="146" y="184" width="96" height="44" rx="10"/><rect x="278" y="184" width="96" height="44" rx="10"/><rect x="410" y="184" width="96" height="44" rx="10"/></g>
+        <g text-anchor="middle"><text x="62" y="210">seed</text><text x="194" y="210">episode 1</text><text x="326" y="210">episode 2</text><text x="458" y="210">later 1</text></g>
+        <text x="540" y="204" fill="#49e8c8">erase: history rebuilt without the customer's</text><text x="540" y="222" fill="#49e8c8">episodes; a tombstone records what went</text>
+      </g>
+    </svg>
+    <div class="acts" style="margin-top:36px">
+      <div class="act reveal"><span class="num">1 · LEARN</span><h3>An episode is one step.</h3><p>Memory rows plus a sparse adapter delta. A row that no outside check has verified is kept, provisional, and influences nothing.</p></div>
+      <div class="act reveal"><span class="num">2 · CHECKPOINT</span><h3>Four checks, then chained.</h3><p>The parent is intact, replay is exact, the new state re-derives from its episodes, outside checks agree. Otherwise it is written down and never applied.</p></div>
+      <div class="act reveal"><span class="num">3 · ATTRIBUTE</span><h3>Compare the two sides.</h3><p>What moved is what differs between the checkpoints either side of the item, not what the item says it did. Later items on the same ground are listed.</p></div>
+    </div>
+    <details class="honest reveal"><summary>Traced from a real run</summary><div class="in" id="trace">The recorded runs are read when this page opens.</div></details>
+    <details class="honest reveal"><summary>The same thing in plain steps, and what an episode looks like</summary><div class="in">
+      <p><b>An episode</b> is an id, the entity it came from, a few memory rows (key, value, verified or not) and a delta: how much to add to each of a few adapter cells. That is all an agent that keeps learning ever changes.</p>
+      <p><b>The state</b> is the sum of its episodes. So it can always be re-derived from them, and anything in it that its episodes do not explain is hidden state, which the checks refuse.</p>
+      <p><b>Revert</b> is not subtracting. It is reading the earlier snapshot back, and checking its hash is the one the ledger names. <b>Erase</b> is not deleting. It is rebuilding the whole history without the entity, and showing the result equals the agent that never saw it.</p></div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="blueprint">
+  <div class="wrap">
+    <p class="kline reveal">The blueprint</p>
+    <h2 class="claim reveal">Reuse what is proven. <b>Build only the three deltas.</b></h2>
+    <div class="wins" id="gates">
+      <div class="win reveal"><div class="wn"><span data-bind="gateKilled">0</span><span class="of"> / <span data-bind="gateTotal">0</span></span></div><div class="wl">mutants killed by the tests, nothing baselined</div></div>
+      <div class="win reveal"><div class="wn"><span data-bind="gateFiles">0</span></div><div class="wl">gated files: three kernels, the made-up world, the runs, the claims, a cost line</div></div>
+      <div class="win reveal"><div class="wn">3</div><div class="wl">organs reused byte for byte, credited below</div></div>
+      <div class="win reveal"><div class="wn">0</div><div class="wl">real customers in any run: it is all made up</div></div>
+    </div>
+    <details class="honest reveal"><summary>The blueprint, organ by organ</summary><div class="in">
+      <h3>Reused, not rewritten</h3>
+      <table><tr><th>Organ</th><th>From</th><th>What it does here</th></tr>
+      <tr><td><code>roll.mjs</code>, <code>genome-spec.mjs</code></td><td><a href="https://github.com/sjgant80-hub/house-standard">house-standard</a> at d75ace0</td><td>The ledger's rules and rollback (verifyLedger, head, rollback) over the sealed canonical form. Every checkpoint is an entry in the engine's own shape and is checked by its own verifier.</td></tr>
+      <tr><td><code>escrow.mjs</code></td><td><a href="https://github.com/sjgant80-hub/sovereign-mind">sovereign-mind</a> at 7d62fe0</td><td>The immune kernel's escrow: a suspect source's episodes wait there, are applied only on a release, and dropped on a discard.</td></tr>
+      <tr><td>verified-only memory</td><td><a href="https://github.com/sjgant80-hub/assertion-store">assertion-store</a></td><td>The rule is its: a row that is not verified is kept, provisional, and influences nothing. Its wage parser (<code>cost.mjs</code>, at 49f4796) reads the published wages used in the cost line. Its full store, tied to named sources, is not vendored.</td></tr></table>
+      <h3>Built here, and gated by mutation</h3>
+      <table><tr><th>File</th><th>What it is</th></tr>
+      <tr><td><code>src/learned-checkpoint.mjs</code></td><td>Checkpoint, branch and revert the learned state: memory rows and adapter cells. Four checks per episode, escrow for suspect sources, and a verifier that finds any snapshot left over.</td></tr>
+      <tr><td><code>src/attribution.mjs</code></td><td>Which rows and cells an episode moved, from the two checkpoints around it; who touched the same ground later; take one episode out and keep the rest.</td></tr>
+      <tr><td><code>src/erasure.mjs</code></td><td>Rebuild history without an entity, emit a hash-attested tombstone, and verify from outside: no trace of the name, a whole ledger, and the state equals the re-derivation from the owner's own record.</td></tr>
+      <tr><td><code>src/synth.mjs</code>, <code>src/run.mjs</code></td><td>The made-up world and the three runs the claims judge. <code>src/claims.mjs</code> rules on the recorded runs and on nothing else.</td></tr></table>
+      <h3>How a claim is kept honest</h3>
+      <ol><li>The bar and its control are written in <code>CLAIMS.md</code> and the seeds in <code>scripts/run.mjs</code>.</li><li>Every file that can change a result is hashed into <code>SEAL.json</code>, committed and pushed. The commit is the seal.</li><li>Only then is the run made, and it records the seal. CI makes it again and compares byte for byte.</li><li>The verdict is worked out from the record by the gated claims kernel, here, in your tab.</li></ol>
+      <p>The wiring of the immune kernel's suspicion signal into the escrow hold is the caller's: the kernel takes a verdict, and this build does not claim to have measured the detector.</p></div></details>
+  </div>
+</section>
+
+<section class="pad" id="brochure">
+  <div class="wrap">
+    <p class="kline reveal">For the people who buy it</p>
+    <h2 class="claim reveal">What it does for <b>your business.</b></h2>
+    <div class="acts" style="margin-top:36px">
+      <div class="act reveal"><span class="num">CEO · BOARD</span><h3>A bad lesson is a recoverable event.</h3><p>The failure mode of a learning agent is that nothing can be undone. Here a bad lesson is reverted in one step and the customer who asks to be forgotten can be, with a proof.</p></div>
+      <div class="act reveal"><span class="num">CFO</span><h3>Staff time, and exposure.</h3><p>The cost line below is worked out from published wages and counts you can change. The larger number is regulatory: the erasure right carries fines of up to 4% of worldwide turnover.</p></div>
+      <div class="act reveal"><span class="num">CTO · CISO · DPO</span><h3>Evidence, not assurance.</h3><p>A hash-chained ledger, a tombstone you can verify yourself from the name and your own records, and a library that makes no network call.</p></div>
+    </div>
+    <details class="honest reveal"><summary>The brochure: every role, the cost, the comparison, security, roll-out, support and the case for the board</summary><div class="in">
+      <h3>What it does, in one paragraph</h3>
+      <p>It keeps what an AI agent has learned (its memory rows and its adapter deltas) under version control. Every learning step is a checkpoint you can return to exactly, every item can be traced to the rows and cells it moved, and a customer can be erased from memory, snapshots and adapter alike with a proof anyone can re-run.</p>
+      <h3>Benefit by role</h3>
+      <table><tr><th>Role</th><th>What changes</th></tr>
+      <tr><td>CEO</td><td>The agent can be allowed to keep learning from live work, because a bad lesson can be reversed instead of retrained around. One decision, not a standing risk.</td></tr>
+      <tr><td>CFO</td><td>Hours spent unpicking incidents and answering erasure requests by hand become minutes (calculator below). Regulatory exposure for unmet erasure requests has a stated ceiling: up to 20 million euros or 4% of worldwide annual turnover, whichever is higher (GDPR Article 83(5)).</td></tr>
+      <tr><td>COO</td><td>An erasure request is a procedure with a result, not a project. The deadline in the regulation is one month (Article 12(3)); the procedure runs in minutes.</td></tr>
+      <tr><td>CTO</td><td>Checkpoint, branch and revert for learned state, next to the code's own. A ledger that fails loudly if a snapshot, an entry or a hash is touched.</td></tr>
+      <tr><td>CISO</td><td>Poisoned or low-trust sources can wait in escrow instead of being learned, and are applied only on a release. Everything is hashed; nothing here needs a key or a network.</td></tr>
+      <tr><td>Data-protection officer, legal</td><td>A tombstone that names the erased entity only by hash, counts what was removed, and is verifiable from the name and your own record. It states what it cannot reach.</td></tr>
+      <tr><td>ML and data teams</td><td>Attribution tells you which items moved which rows and cells, and which later items touched the same ground, so a revert can be one item, not the whole run.</td></tr></table>
+      <h3>The cost line, from published wages</h3>
+      <p>Median hourly wages are the U.S. Bureau of Labor Statistics' (OEWS, 2025, national, all industries), read from the snapshots in <code>costs/</code>. The counts are <b>assumed</b>, not measured. Change any of them.</p>
+      <div class="calc" id="calc">Reading the wages.</div>
+      <p id="calcOut" aria-live="polite"></p>
+      <h3>What you pay now, and what this is not</h3>
+      <p>Today an incident is handled by people: find what the agent learned from the bad source, decide what to unpick, usually retrain or restore a whole backup, then write it up. An erasure request is handled by people searching memory stores, snapshots and fine-tuned weights, with no proof at the end. A model registry stores whole files; it does not say which rows and cells one item moved. A vector store can delete a row; it cannot say what an adapter learned from it. This does both and shows the result.</p>
+      <h3>Security and data protection</h3>
+      <ul><li>It is a library. It makes no network call and holds no key, token or credential. Your data stays where your agent runs.</li>
+      <li>The tombstone names the entity only by a sha-256 commitment. A guessable name (an email address) can be recovered from its hash by trying guesses: use opaque customer ids.</li>
+      <li>Erasure rebuilds history inside the repository you give it. It cannot reach a copy made outside it, a backup you did not pass in, or weights a base model was trained on before this ever ran. The page and the claim say so.</li>
+      <li>Memory is verified-only: a row no outside check has verified influences nothing.</li>
+      <li>The code is MIT licensed, with no licence fee, and its gate counts are in this page's source. Reports to the supplier through the site below.</li></ul>
+      <h3>Deployment and roll-out</h3>
+      <ol><li><b>Week 1, observe.</b> Record every learning step of one agent as episodes in a shadow ledger. Nothing is changed.</li>
+      <li><b>Week 2, gate.</b> Connect your own outside check to the verified flag. Rows it rejects stop influencing the agent.</li>
+      <li><b>Week 3, drill the revert.</b> Pick a past episode, revert to before it on a copy, and compare the held-out answers.</li>
+      <li><b>Week 4, drill the erasure</b> with your data-protection officer, on a test customer, using the verifier; then on a real request.</li></ol>
+      <h3>Support and ownership</h3>
+      <p>Supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a>; start through the site. Support, service levels, warranty and liability are agreed per deployment, in each deployment's agreement. The software keeps running without us: it is MIT licensed and you own what you build with it.</p>
+      <h3>Risks, answered straight</h3>
+      <ul><li><b>"Your runs are on made-up data."</b> Yes. They show the kernels do what they say on a world a reader can check. Your acceptance test is the same run on your own agent's episodes; Week 3 is that.</li>
+      <li><b>"Erasure is claimed, not run."</b> The erasure claim is sealed and pushed and its run waits for Simon's seal. It is shown as waiting, in gold, not as passed.</li>
+      <li><b>"Snapshots cost storage."</b> Yes: each version keeps a whole snapshot here. A production system would delta-encode; the checks do not change.</li>
+      <li><b>"The cost saving is invented."</b> The wages are published; the counts are assumed and say so. Replace them with yours.</li>
+      <li><b>"What if the outside check is wrong?"</b> Then rows it wrongly verifies influence the agent, and rows it wrongly rejects do not. The ledger lets you revert what it let through.</li></ul>
+      <h3>The case for the board</h3>
+      <p>A learning agent is only as safe as your ability to take a lesson back. This is the control that makes that ability a property of the system and not of the people who happen to be on call: reversible learning, attributable change, and erasure with evidence. Three claims, written first, gated, and re-runnable by anyone, with the one that touches customers waiting for its owner's seal.</p></div></details>
   </div>
 </section>
 
 <footer>
   <div class="wrap frow">
-    <div><div class="brand">Git Revert for AI</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div><div class="brand">Git Revert for AI</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.<br>Reuses the roll engine and its sealed contract (house-standard), the immune kernel's escrow (sovereign-mind) and the assertion store's rule and wage parser (assertion-store).</div></div>
     <div class="taglist"><span>›</span> AI you own. Proof you can re-run.<br><span>›</span> Verify or dissolve, shown.</div>
   </div>
 </footer>

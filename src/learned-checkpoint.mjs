@@ -262,7 +262,7 @@ export const branch = safe(async (repo, n) => {
 export const revertBefore = safe(async (r, epId) => {
   if (!isRepo(r)) return no('not a learned repository');
   const n = r.ledger.findIndex((e) => isObj(e) && e.verdict === 'adopted' && e.episode === epId);
-  return n < 0 ? no('that episode was never learned here') : revert(r, n - 1);
+  return n === -1 ? no('that episode was never learned here') : revert(r, n - 1);
 });
 
 /** release(repo, entity, deps) → apply the episodes held for an entity, in the order they came, through checkpoint.

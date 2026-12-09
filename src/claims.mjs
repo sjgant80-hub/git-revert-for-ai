@@ -6,7 +6,8 @@
 //   verdicts(run)         → [{ id, name, bar, pass, result }]; run = { c1, a1, e1 }, each the record src/run.mjs makes
 //   receipts(run)         → the page's receipts: [{ was, now, label }], one for each claim whose run is on file
 // Pure and total: garbage in gives pending or failed, never a throw.
-const get = (o, k) => { try { return o === null || o === undefined ? undefined : o[k]; } catch { return undefined; } };
+const get = (o, k) => { try { return o[k]; } catch { return undefined; } };
+const atLeastZero = (v) => (Number.isInteger(v) ? Math.max(v, 0) : 0);
 const list = (x) => (Array.isArray(x) ? x : []);
 const all = (xs, f) => xs.every((x) => f(x) === true);
 const ZERO = (x) => get(x, 'rows') === 0 && get(x, 'cells') === 0;
@@ -71,7 +72,7 @@ export function receipts(run) {
   }
   if (e !== null && typeof e === 'object') {
     const p = list(get(e, 'people'));
-    out.push({ was: `${p.reduce((n, x) => n + (get(x, 'outputsBefore') > 0 ? get(x, 'outputsBefore') : 0), 0)} outputs`, now: `${p.reduce((n, x) => n + (get(get(x, 'influenceAfter'), 'outputs') > 0 ? get(get(x, 'influenceAfter'), 'outputs') : 0), 0)} outputs`, label: 'probe outputs the erased customers influenced, before and after the erasure' });
+    out.push({ was: `${p.reduce((n, x) => n + atLeastZero(get(x, 'outputsBefore')), 0)} outputs`, now: `${p.reduce((n, x) => n + atLeastZero(get(get(x, 'influenceAfter'), 'outputs')), 0)} outputs`, label: 'probe outputs the erased customers influenced, before and after the erasure' });
   }
   return out;
 }

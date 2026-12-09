@@ -2,13 +2,13 @@
 //   node scripts/run.mjs c1|a1   only when the seal holds and the commit that holds it is on GitHub
 //   node scripts/run.mjs e1      also only with data/e1-grant.json: Simon's own words, for this exact seal
 //   node scripts/run.mjs <part> --check   CI: make it again and compare with the committed file, byte for byte
-// The seeds are fixed here, in a sealed file, before any run: nobody picks them after seeing a result.
+// The seeds are fixed in src/run.mjs (SEEDS), a sealed file, before any run: nobody picks them after seeing a result.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { runA1, runC1, runE1 } from '../src/run.mjs';
+import { SEEDS, runA1, runC1, runE1 } from '../src/run.mjs';
 import { broken, sealHash } from './seal.mjs';
 
-const PARTS = { c1: () => runC1(1209100, 30), a1: () => runA1(1209200, 30), e1: () => runE1(1209300) };
+const PARTS = { c1: () => runC1(SEEDS.c1, 30), a1: () => runA1(SEEDS.a1, 30), e1: () => runE1(SEEDS.e1) };
 const part = process.argv[2], check = process.argv.includes('--check'), OUT = `data/run-${part}.json`;
 const stop = (why) => { console.error(`not run: ${why}`); process.exit(1); };
 if (!PARTS[part]) stop('usage: node scripts/run.mjs c1|a1|e1 [--check]');

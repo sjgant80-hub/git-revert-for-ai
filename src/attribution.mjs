@@ -46,7 +46,7 @@ function look(r, epId) {
   const at = latest(r);
   if (!at.ok) return at;
   const n = r.ledger.findIndex((e) => isObj(e) && e.verdict === 'adopted' && e.episode === epId);
-  if (n < 0) {
+  if (n === -1) {
     const status = r.ledger.some((e) => isObj(e) && e.episode === epId) ? 'hibernated' : 'unknown';
     const held = Object.values(r.escrow).some((list) => Array.isArray(list) && list.some((e) => isObj(e) && e.id === epId));
     return { ok: true, status: held ? 'held' : status, rows: [], cells: [], exact: true, overlaps: [] };

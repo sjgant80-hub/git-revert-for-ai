@@ -95,7 +95,7 @@ export const verifyErasure = safe(async (repo, entity, source, probes, behave) =
   const inf = influence(at.state, source, entity, probes, behave);
   const checks = {
     repository: (await verifyRepo(repo)).ok === true,
-    tombstone: chain.length > 0 && chain.every((x) => x === true) && repo.tombstones.some((t) => t.entity === w),
+    tombstone: chain.every((x) => x === true) && repo.tombstones.some((t) => t.entity === w),
     traces: traces(repo, entity).total === 0,
     rederived: inf.ok === true && inf.same === true,
     influence: inf.ok === true && inf.episodes === 0 && inf.rows === 0 && inf.cells === 0 && inf.outputs === 0,

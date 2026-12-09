@@ -16,10 +16,10 @@ export const KERNELS = [
   // the organs it reuses, byte for byte, then the three deltas, the made-up world, the runs and the claims
   ['GENOME', 'vendor/organs/genome-spec.mjs'], ['ROLL', 'vendor/organs/roll.mjs'], ['ESCROW', 'vendor/organs/escrow.mjs'],
   ['CHECKPOINT', 'src/learned-checkpoint.mjs'], ['ATTRIBUTION', 'src/attribution.mjs'], ['ERASURE', 'src/erasure.mjs'],
-  ['SYNTH', 'src/synth.mjs'], ['RUN', 'src/run.mjs'], ['CLAIMS', 'src/claims.mjs'],
+  ['SYNTH', 'src/synth.mjs'], ['RUN', 'src/run.mjs'], ['COST', 'vendor/organs/cost.mjs'], ['SAVING', 'src/saving.mjs'], ['CLAIMS', 'src/claims.mjs'],
 ];
 // what bake() writes into the page: these ids, and every data-bind
-export const BAKED = ['facet', 'receipts', 'claimStack'];
+export const BAKED = ['facet', 'receipts', 'claimStack', 'trace'];
 const LF = (s) => s.split('\r\n').join('\n');
 const nsOf = (spec, from) => {
   const name = spec.split('/').pop();

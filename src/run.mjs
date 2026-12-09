@@ -14,7 +14,9 @@ const same = (a, b) => canon(a) === canon(b);
 const count = (xs, f) => xs.filter(f).length;
 const pad = (n, w) => String(n).padStart(w, '0');
 
-async function build(episodes, deps, from) {
+export const SEEDS = Object.freeze({ c1: 1209100, a1: 1209200, e1: 1209300 });
+
+export async function build(episodes, deps, from) {
   let repo = from ?? (await newRepo('git-revert-for-ai')).repo, adopted = 0, held = 0;
   for (const ep of episodes) {
     const got = await checkpoint(repo, ep, deps);
@@ -27,7 +29,7 @@ async function build(episodes, deps, from) {
 
 // X: the thing the agent learns that we later take back. New facts on six held keys, and adapter cells on the features of
 // the novel held queries, all pointing one answer away from where each query stood.
-function makeX(held, before, facts) {
+export function makeX(held, before, facts) {
   const rows = [], cells = {}, keys = new Set();
   held.forEach((q, i) => {
     const target = (before[i] + 1) % L;
@@ -39,7 +41,7 @@ function makeX(held, before, facts) {
   return { id: 'learn-x', entity: 'source-x', rows, delta: { W: cells } };
 }
 
-export async function runC1(seed, trials, entities = 6) {
+export async function runC1(seed, trials, entities = 6, hands = {}) {
   const out = [];
   for (let t = 0; t < trials; t++) {
     const s = seed + t, world = makeWorld(s, entities), facts = {}, deps = { check: check(facts) };
@@ -47,7 +49,7 @@ export async function runC1(seed, trials, entities = 6) {
     const before = held.map((q) => behave(at0.state, q));
     const x = makeX(held, before, facts), more = makeWorld(s + 5000, 1, 'later').episodes.slice(0, 2);
     const learned = await build([x, ...more], deps, start.repo), now = latest(learned.repo);
-    const rev = await revertBefore(learned.repo, 'learn-x'), back = rev.ok ? latest(rev.repo) : null;
+    const rev = await (hands.revert ?? revertBefore)(learned.repo, 'learn-x'), back = rev.ok ? latest(rev.repo) : null;
     out.push({
       trial: t, seed: s, episodes: world.episodes.length, held: held.length, adopted: learned.adopted,
       differAfterX: count(held, (q, i) => behave(now.state, q) !== before[i]),
@@ -63,7 +65,7 @@ export async function runC1(seed, trials, entities = 6) {
 
 // a planted item: rows on keys nobody else uses, and adapter cells that sit on cells already moved by others: the first taken
 // back to exactly nothing, the second moved a little, the third a new one
-function plant(next, state, id, facts) {
+export function plant(next, state, id, facts) {
   const used = Object.entries(state.cells.W ?? {}), take = () => used[next(used.length)] ?? ['0', 0];
   const rows = [0, 1].map((k) => { const key = `z${pad(k * 45 + next(45), 2)}`, value = next(L); facts[key] = value; return { id: `${id}.r${k}`, key, value, verified: true }; });
   const cells = {}, first = take(), second = take(), fresh = next(L * F);
@@ -73,13 +75,13 @@ function plant(next, state, id, facts) {
   return { id, entity: 'source-' + id, rows, delta: { W: cells } };
 }
 
-export async function runA1(seed, planted = 30, entities = 20) {
+export async function runA1(seed, planted = 30, entities = 20, hands = {}) {
   const next = rng(seed), world = makeWorld(seed, entities), facts = {}, deps = { check: check(facts), suspect: (ep) => ep.id.startsWith('held-') };
   const slots = new Set(Array.from({ length: planted }, (_, k) => Math.floor(((k + next(1000) / 1000) * world.episodes.length) / planted)));
   let repo = (await newRepo('git-revert-for-ai')).repo, p = 0;
   const plantedEps = [];
   for (let at = 0; at < world.episodes.length; at++) {
-    if (slots.has(at) && p < planted) { const ep = plant(next, latest(repo).state, 'plant-' + pad(++p, 2), facts); plantedEps.push(ep); repo = (await checkpoint(repo, ep, deps)).repo; }
+    if (slots.has(at)) { const ep = plant(next, latest(repo).state, 'plant-' + pad(++p, 2), facts); plantedEps.push(ep); repo = (await checkpoint(repo, ep, deps)).repo; }
     repo = (await checkpoint(repo, world.episodes[at], deps)).repo;
   }
   while (p < planted) { const ep = plant(next, latest(repo).state, 'plant-' + pad(++p, 2), facts); plantedEps.push(ep); repo = (await checkpoint(repo, ep, deps)).repo; }
@@ -94,8 +96,8 @@ export async function runA1(seed, planted = 30, entities = 20) {
   const rows = (x) => x.map((r) => r.id);
   const cellsOf = (d) => d.map(({ t, i, was, now }) => ({ t, i, by: was - now }));
   const judge = (ep) => {
-    const a = attribute(repo, ep.id), fp = footprint(ep), t = targeted(repo, ep.id), d = t.ok ? diff(rest, t.state) : { rows: [], cells: [] };
-    return { id: ep.id, status: a.status, rowsMatch: same(a.rows, fp.rows), cellsMatch: same(a.cells, fp.cells), exact: a.exact === true, targeted: t.ok === true && same(rows(d.rows), fp.rows) && same(cellsOf(d.cells), fp.cells), overlaps: a.overlaps.length, rows: a.rows.length, cells: a.cells.length, named: { rows: a.rows, cells: a.cells } };
+    const a = attribute(repo, ep.id), fp = footprint(ep), t = (hands.targeted ?? targeted)(repo, ep.id), d = t.ok === true ? diff(rest, t.state) : null;
+    return { id: ep.id, status: a.status, rowsMatch: same(a.rows, fp.rows), cellsMatch: same(a.cells, fp.cells), exact: a.exact === true, targeted: d !== null && same(rows(d.rows), fp.rows) && same(cellsOf(d.cells), fp.cells), overlaps: a.overlaps.length, rows: a.rows.length, cells: a.cells.length, named: { rows: a.rows, cells: a.cells } };
   };
   const never = Array.from({ length: 20 }, (_, k) => attribute(repo, `never-${pad(k, 2)}`));
   return {
@@ -148,9 +150,9 @@ export async function runE1(seed, erased = ['cust-0001', 'cust-0005', 'cust-0010
   const refused = [];
   for (const kind of ['rows', 'history']) for (const entity of erased) {
     const v = await verifyErasure(naive(kind, full.repo, entity, source), entity, source.filter((e) => e.entity !== entity), probes, behave);
-    refused.push({ kind, entity, rejected: v.ok === false, failed: Object.entries(v.checks).filter(([, ok]) => ok !== true).map(([k]) => k) });
+    refused.push({ kind, entity, rejected: v.ok === false, failed: Object.entries(v.checks).filter(([, ok]) => ok !== true).map(([k]) => k), left: { episodes: v.influence.episodes, rows: v.influence.rows, cells: v.influence.cells, outputs: v.influence.outputs } });
   }
   return { v: 'e1-run/1', seed, episodes: source.length, escrowed: full.held, people, stay, sequence: { erased: order, provedAtEnd: together, tombstones: seq.tombstones.length }, naive: refused };
 }
 
-export default { runC1, runA1, runE1 };
+export default { SEEDS, build, makeX, plant, runC1, runA1, runE1 };
