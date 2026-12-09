@@ -20,7 +20,6 @@ jobs:
         run: |
           for p in c1 a1 e1; do if [ -f data/run-$p.json ]; then node scripts/run.mjs $p --check; fi; done
       - name: the committed gate record lists every gated file, each CLEAN
-        continue-on-error: true   # TEMPORARY while the first counts are measured on this runner; removed once data/gates.json is committed
         run: node scripts/gates.mjs --record
       - name: the gated files, for the mutation gate below
         id: list
