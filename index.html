@@ -1,0 +1,2091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Git Revert for AI</title>
+<meta name="description" content="Version control, instant rollback and provable erasure for an agent that keeps learning. Every number is a sealed receipt you can re-derive in your browser.">
+<meta name="theme-color" content="#02070c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* house.css — the AI Native house standard: one token sheet, one kit. Every page is built from these and nothing else.
+   HERO · RECEIPTS · THE STACK · THE GLASS · HONEST EXPANDER. The law of the page: the loudest true number leads, every
+   caveat waits behind a click, and no section is prose. Fonts are the house's three faces, served from the page. */
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-italic.woff2') format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Hanken Grotesk';src:url('vendor/fonts/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');font-weight:100 800;font-display:swap}
+:root{color-scheme:dark;--bg:#02070c;--bg2:#060e18;--panel:#081320;--ink:#e9f2f6;--soft:#aebecb;--muted:#6f8698;--cyan:#49e8c8;--cyan-dim:#1f6a60;--gold:#ffcf6a;--red:#ff6b6b;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);--display:'Fraunces',Georgia,serif;--sans:'Hanken Grotesk',system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--gut:max(20px,env(safe-area-inset-left,0px));--gutr:max(20px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{line-height:1.5;font-size:16px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gutr)}
+.mono{font-family:var(--mono)}
+em{font-style:italic;font-family:var(--display);font-weight:600}
+code{font:500 .88em var(--mono);color:var(--cyan);overflow-wrap:anywhere}
+.pass{color:var(--cyan)}.fail{color:var(--red)}.pend{color:var(--gold)}.dim{color:var(--muted)}
+
+/* HERO: the crystal behind the headline */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(120% 90% at 70% 18%,#0a1826 0%,var(--bg) 58%)}
+#crystal{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(2,7,12,.78) 0%,rgba(2,7,12,.34) 46%,rgba(2,7,12,0) 70%),radial-gradient(130% 110% at 50% 42%,transparent 50%,rgba(2,6,12,.7) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-block:12vh;pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,9vw,104px);line-height:.98;letter-spacing:-.02em;margin:18px 0 0;text-wrap:balance;max-width:14ch}
+h1 em{color:var(--cyan)}
+.sub{font-size:clamp(16px,2.3vw,21px);color:var(--soft);max-width:46ch;margin:26px 0 0;line-height:1.55}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:13.5px;letter-spacing:.02em;padding:13px 20px;min-height:46px;border-radius:999px;text-decoration:none;transition:.18s ease;white-space:nowrap;cursor:pointer;border:1px solid transparent;background:none;color:var(--ink)}
+.btn.primary{background:var(--cyan);color:#021310;font-weight:700}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px -12px var(--cyan)}
+.btn.ghost{border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.facet{position:absolute;z-index:3;left:var(--gut);bottom:22px;font:500 12px/1.5 var(--mono);color:var(--soft);max-width:min(560px,calc(100vw - 40px));min-height:18px;pointer-events:none}
+.facet b{color:var(--ink);font-weight:500}
+
+/* SECTIONS */
+section{position:relative;z-index:2}
+.pad{padding-block:clamp(72px,11vh,140px)}
+.alt{background:linear-gradient(180deg,var(--bg),#040b14);border-top:1px solid var(--line2)}
+.deep{background:var(--bg2);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.kline{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin:0 0 20px}
+.claim{font-family:var(--display);font-weight:400;font-size:clamp(30px,5.2vw,58px);line-height:1.05;letter-spacing:-.015em;text-wrap:balance;max-width:20ch;margin:0}
+.claim b{font-weight:600}
+.claim em{color:var(--cyan)}
+.lede{color:var(--soft);font-size:clamp(15px,1.9vw,18px);line-height:1.6;max-width:52ch;margin:26px 0 0}
+.lede b{color:var(--ink);font-weight:600}
+
+/* RECEIPTS: the number is the hero */
+/* a receipt's number is sized by its own column (cqi), so a long before→after never pushes a receipt off the page:
+   by default a number of up to 11 characters fits; a row of short numbers (7 or fewer) may be marked .loud */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:64px;border-top:1px solid var(--line);padding-top:48px}
+.stats.loud{--fit:21cqi}
+.stat{min-width:0;container-type:inline-size}
+.stat .n{font-family:var(--mono);font-weight:700;font-size:clamp(30px,4.2vw,56px);font-size:clamp(30px,var(--fit,14.2cqi),76px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.stat .n .was{color:var(--muted)}.stat .n .arrow{color:var(--cyan-dim);padding:0 .12em}.stat .n .now{color:var(--cyan)}.stat .n .bad{color:var(--red)}.stat .n .wait{color:var(--gold)}
+.stat .lab{color:var(--soft);font-size:14px;margin-top:16px;line-height:1.5;max-width:28ch}
+.stat .lab b{color:var(--ink);font-weight:600}
+.src{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted);text-decoration:none;margin-top:10px;border-bottom:1px dotted var(--muted);padding-bottom:2px}
+.src:hover{color:var(--cyan);border-color:var(--cyan)}
+.wins{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:42px}
+.win{border:1px solid var(--line2);border-radius:16px;padding:26px 22px;background:var(--panel)}
+.win .wn{font-family:var(--mono);font-weight:700;font-size:clamp(26px,3.6vw,42px);color:var(--cyan);letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.win .wn .of{color:var(--muted)}
+.win .wl{color:var(--soft);font-size:13px;margin-top:12px;line-height:1.5}
+
+/* CARDS */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.acts.two{grid-template-columns:repeat(2,1fr)}
+.act{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel),#050c15);border:1px solid var(--line2);border-radius:18px;padding:28px 24px 24px;text-decoration:none;transition:.2s ease;overflow:hidden}
+a.act:hover,.act.lift:hover{border-color:var(--cyan);transform:translateY(-4px);box-shadow:0 24px 60px -34px #000}
+.act::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(73,232,200,.10),transparent 60%)}
+.act:hover::before{opacity:1}
+.act .num{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--muted)}
+.act h3{font-family:var(--display);font-weight:500;font-size:26px;letter-spacing:-.01em;margin:14px 0 0}
+.act p{color:var(--soft);font-size:14.5px;line-height:1.55;margin:10px 0 0;flex:1}
+.act .go{font-family:var(--mono);font-size:12.5px;color:var(--cyan);margin-top:18px;display:inline-flex;gap:7px;align-items:center}
+
+/* THE STACK: one line per layer */
+.stack{margin-top:44px;border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:#040b13}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;border-top:1px solid var(--line2);padding:16px 22px;transition:.16s}
+.srow:first-child{border-top:none}
+.srow:hover{background:#08141f}
+.srow .d{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.12em}
+.srow .nm{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.srow .nm b{font-family:var(--display);font-weight:500;font-size:19px}
+.srow .nm span{color:var(--soft);font-size:14px;min-width:0;overflow-wrap:anywhere}
+.srow.red .d{color:var(--red)}.srow.gold .d{color:var(--gold)}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.off{color:var(--muted);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.spark{display:block;width:100%;max-width:520px;height:64px;margin:12px 0 0}
+.tag.cy{color:var(--cyan);border:1px solid rgba(73,232,200,.32)}
+.tag.gd{color:var(--gold);border:1px solid rgba(255,207,106,.34);animation:breathe 2.4s ease-in-out infinite}
+.tag.rd{color:var(--red);border:1px solid rgba(255,107,107,.4)}
+/* in a stack row the words are soft; a verdict tag keeps its own colour there, so a failure reads red */
+.srow .nm .tag.off{color:var(--muted)}.srow .nm .tag.cy{color:var(--cyan)}.srow .nm .tag.gd{color:var(--gold)}.srow .nm .tag.rd{color:var(--red)}
+@keyframes breathe{50%{opacity:.55}}
+
+/* THE GLASS: it runs here, on the visitor's own device */
+.glass{margin-top:44px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#07121d,#040b13);padding:26px 24px;box-shadow:0 30px 80px -50px #000,inset 0 1px 0 rgba(255,255,255,.04)}
+.glass h3{font-family:var(--display);font-weight:500;font-size:24px;margin:0 0 6px}
+.glass .hint{color:var(--soft);font-size:14px;margin:0 0 16px;max-width:60ch}
+.glass .out{font:500 13px/1.6 var(--mono);color:var(--soft);margin:14px 0 0;min-height:22px}
+.glass textarea,.glass input,.glass select{font:500 13px/1.5 var(--mono);color:var(--ink);background:rgba(2,7,12,.75);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%;min-height:42px}
+.glass textarea{width:100%;min-height:128px}
+.glass label{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:inline-flex;flex-direction:column;gap:5px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:rgba(2,7,12,.5);min-width:0}
+.box h4{font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+pre{font:500 12.5px/1.55 var(--mono);color:var(--ink);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.wall svg{width:100%;height:auto;display:block}
+.wall rect{cursor:pointer;transition:opacity .15s}
+.wall rect:hover{opacity:.7}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font:500 11.5px/1.4 var(--mono);color:var(--muted)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* PROOF + THE HONEST EXPANDER */
+.proof{text-align:center}
+.proof .hl{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(38px,8vw,88px);line-height:1;letter-spacing:-.02em;margin:0}
+.proof .hl .a{color:var(--muted)}.proof .hl .b{color:var(--cyan)}
+.proof .sub2{color:var(--soft);margin:24px auto 0;max-width:42ch;font-size:16px}
+.links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.plink{font-family:var(--mono);font-size:13px;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;transition:.18s;min-height:44px;display:inline-flex;align-items:center}
+.plink:hover{border-color:var(--cyan);color:var(--cyan)}
+details.honest{max-width:680px;margin:22px auto 0;border:1px solid var(--line2);border-radius:14px;background:#040b13;text-align:left}
+details.honest:first-of-type{margin-top:52px}
+details.honest summary{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--muted);padding:16px 20px;cursor:pointer;list-style:none;min-height:48px}
+details.honest summary::-webkit-details-marker{display:none}
+details.honest summary::before{content:"+ ";color:var(--cyan)}
+details.honest[open] summary::before{content:"– "}
+details.honest .in{padding:0 20px 20px;color:var(--soft);font-size:14px;line-height:1.6}
+details.honest .in p{margin:0 0 10px}
+details.honest .in b{color:var(--ink)}
+details.honest .in a{color:var(--cyan)}
+
+footer{border-top:1px solid var(--line2);padding-block:46px;position:relative;z-index:2}
+.frow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:22px}
+.taglist{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.9;letter-spacing:.02em}
+.taglist span{color:var(--cyan)}
+.fnote{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:14px;letter-spacing:.02em;line-height:1.8}
+.fnote a{color:var(--soft)}
+
+/* MOTION */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media(max-width:860px){.acts{grid-template-columns:repeat(2,1fr)}.wins{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.stats{grid-template-columns:1fr;gap:40px}.two{grid-template-columns:1fr}.hero-shade{background:linear-gradient(180deg,rgba(2,7,12,.2) 0%,rgba(2,7,12,.82) 62%)}.hero{align-items:flex-end}.hero .wrap{padding-block:9vh}}
+@media(max-width:680px){.acts,.acts.two{grid-template-columns:1fr}.srow{grid-template-columns:48px minmax(0,1fr);padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.tag.gd{animation:none}.btn,.act{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's claims: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <p class="eyebrow">AI Native Solutions · Git Revert for AI</p>
+    <h1>Git Revert for AI, <em>proven.</em></h1>
+    <p class="sub">Version control, instant rollback and provable erasure for an agent that keeps learning.</p>
+    <div class="cta"><a class="btn primary" href="#result">See the result →</a><a class="btn ghost" href="#glass">Judge it yourself</a></div>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Sealing now · the gold faces are its claims</p>
+</header>
+
+<section class="pad" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The result</p>
+    <h2 class="claim reveal">One sealed run. <b>Every number re-derived here.</b></h2>
+    <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. <span class="tag gd">sealing now</span></div></div></div>
+  </div>
+</section>
+
+<section class="pad alt" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">The claims, written down first</p>
+    <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
+    <div class="stack reveal" id="claimStack"><div class="srow gold"><div class="d">C1</div><div class="nm"><b>Revert restores the exact prior behaviour</b><span>the run has not been made</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">A1</div><div class="nm"><b>Attribution pinpoints what an item changed</b><span>the run has not been made</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">E1</div><div class="nm"><b>An erased customer influences nothing</b><span>sealed and pushed; the run waits for Simon&#39;s seal</span><span class="tag gd">sealing now</span></div></div></div>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
+    <p class="sub2 reveal">Your browser reads the recorded run and rules on every claim with the same gated code.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Judge the run in this tab</h3><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
+    <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
+      <p><b>One sealed run is one sealed run.</b> It says nothing about other inputs.</p>
+      <p><b>Nothing is claimed early.</b> A claim with no run behind it says "sealing now".</p>
+      <p><b>A failed claim stays.</b> It is kept on this page, in red.</p></div></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">Git Revert for AI</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div class="taglist"><span>›</span> AI you own. Proof you can re-run.<br><span>›</span> Verify or dissolve, shown.</div>
+  </div>
+</footer>
+<script type="module">
+// vendor/house/crystal.js, inlined byte for byte (imports read the scopes above; export removed)
+const CRYSTAL = (() => {
+// crystal.js — the house hero: a living crystal, drawn by one fragment shader. No library is fetched.
+//
+// It is a real solid, not a picture of one: a 32-faced gem (an icosahedron cut by a dodecahedron) that every pixel's
+// ray is intersected with exactly. Light is bent into the body, carried through it, turned back where it cannot leave
+// and bent out again, once for each of three colours, so the facets split light the way glass does. The body absorbs
+// as it carries; its edges burn; a slow lattice of light moves inside it.
+//
+// And it is bound to data. Each of the 32 faces holds a state the page gives it: dark, proven (cyan), sealing (gold,
+// breathing) or failed (red, kept). A page lights a face only for a receipt it has re-derived, so the crystal is the
+// record, not decoration. A face can be pointed at and pressed: the page is told which one.
+//
+//   mount(canvas, options) → { setFaces, setEnergy, setCentre, onHover, onPick, redraw, destroy, FACES }   or null
+// It decides nothing. With no WebGL the canvas is left as it is (the page's own background shows) and null is returned.
+
+const FACES = 32;
+const STATE = { dark: 0, proven: 1, sealing: 2, failed: 3 };
+const PHI = (1 + Math.sqrt(5)) / 2;
+const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+// ten icosahedron normals, then six dodecahedron normals; each stands for a pair of opposite faces (i and i + 16)
+const NORMALS = [[1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1], [0, 1, PHI + 1], [0, -1, PHI + 1], [PHI + 1, 0, 1], [-PHI - 1, 0, 1], [1, PHI + 1, 0], [-1, PHI + 1, 0], [0, PHI, 1], [0, -PHI, 1], [1, 0, PHI], [-1, 0, PHI], [PHI, 1, 0], [-PHI, 1, 0]].map(unit);
+const R_ICOSA = 1.2, R_CUT = 1.37, CAMERA = 5.2, FOV = 0.8284;
+
+const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FRAG = `
+precision highp float;
+uniform vec2 uRes; uniform float uTime; uniform mat3 uRot; uniform mat3 uInv; uniform vec3 uCen;
+uniform vec3 uN[16]; uniform float uR[16]; uniform float uState[32]; uniform float uEnergy; uniform float uHot;
+const vec3 CYAN = vec3(0.286, 0.910, 0.784); const vec3 GOLD = vec3(1.0, 0.812, 0.416); const vec3 RED = vec3(1.0, 0.42, 0.42);
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float hash3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec3 tint(float s){ return s < 0.5 ? vec3(0.0) : s < 1.5 ? CYAN : s < 2.5 ? GOLD : RED; }
+// the solid: sixteen pairs of planes. Where a ray enters and leaves, through which faces, and how near an edge.
+bool solid(vec3 ro, vec3 rd, out float tN, out float tF, out vec3 nN, out vec3 nF, out float sN, out float sF, out float eN, out float eF, out float iN){
+  tN = -1e9; tF = 1e9; float tN2 = -1e9; float tF2 = 1e9; nN = vec3(0.0); nF = vec3(0.0); sN = 0.0; sF = 0.0; iN = -1.0;
+  for (int i = 0; i < 16; i++){
+    vec3 n = uN[i]; float dn = dot(rd, n); dn = abs(dn) < 1e-5 ? 1e-5 : dn; float po = dot(ro, n);
+    float tp = (uR[i] - po) / dn; float tm = (-uR[i] - po) / dn;
+    float ta; float tb; vec3 na; vec3 nb; float sa; float sb; float ia;
+    if (dn < 0.0) { ta = tp; na = n; sa = uState[i]; ia = float(i); tb = tm; nb = -n; sb = uState[i + 16]; }
+    else { ta = tm; na = -n; sa = uState[i + 16]; ia = float(i) + 16.0; tb = tp; nb = n; sb = uState[i]; }
+    if (ta > tN) { tN2 = tN; tN = ta; nN = na; sN = sa; iN = ia; } else if (ta > tN2) { tN2 = ta; }
+    if (tb < tF) { tF2 = tF; tF = tb; nF = nb; sF = sb; } else if (tb < tF2) { tF2 = tb; }
+  }
+  eN = tN - tN2; eF = tF2 - tF;
+  return tN < tF && tF > 0.0;
+}
+// what the crystal reflects and bends: a dark sea, three lamps, a horizon, slow bars of light
+vec3 world(vec3 d){
+  vec3 c = mix(vec3(0.0006, 0.003, 0.006), vec3(0.006, 0.028, 0.042), pow(clamp(d.y * 0.5 + 0.5, 0.0, 1.0), 1.5));
+  c += CYAN * 2.2 * pow(max(dot(d, normalize(vec3(0.6, 0.7, 0.4))), 0.0), 26.0);
+  c += vec3(0.6, 0.8, 1.0) * 1.3 * pow(max(dot(d, normalize(vec3(-0.7, 0.3, 0.5))), 0.0), 60.0);
+  c += GOLD * 0.55 * pow(max(dot(d, normalize(vec3(0.1, -0.8, 0.5))), 0.0), 28.0);
+  c += vec3(0.15, 0.5, 0.45) * exp(-abs(d.y) * 14.0) * 0.12;
+  float bars = smoothstep(0.9, 1.0, sin(d.x * 9.0 + d.z * 5.0 + uTime * 0.07) * 0.5 + 0.5);
+  return c + vec3(0.5, 0.9, 0.85) * bars * 0.22 * smoothstep(-0.2, 0.6, d.y);
+}
+// one colour of light through the body: bent in, carried, turned back once if it cannot leave, bent out
+vec3 through(vec3 p, vec3 rd, vec3 n, float ior, out float path, out float sX, out float eX){
+  vec3 d = refract(rd, n, 1.0 / ior); vec3 o = p - n * 0.003; vec3 leave = d; path = 0.0; sX = 0.0; eX = 1.0;
+  for (int b = 0; b < 2; b++){
+    float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+    solid(o, d, tN, tF, nN, nF, sN, sF, eN, eF, iN);
+    path += max(tF, 0.0);
+    if (b == 0) { sX = sF; eX = eF; }
+    vec3 r = refract(d, -nF, ior);
+    if (dot(r, r) > 0.0) { leave = r; break; }
+    vec3 q = o + d * tF; d = reflect(d, -nF); o = q - nF * 0.003; leave = d;
+  }
+  return leave;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec3 ro = vec3(0.0, 0.0, ${CAMERA.toFixed(1)}); vec3 rd = normalize(vec3(uv * ${FOV.toFixed(4)}, -1.0));
+  // the room: depth, a breath of light round the crystal, three drifts of dust
+  vec3 col = mix(vec3(0.0002, 0.0008, 0.0016), vec3(0.0016, 0.0042, 0.0085), exp(-length(uv - vec2(0.36, 0.3)) * 1.9));
+  float near = length(cross(rd, uCen - ro));
+  col += CYAN * 0.010 * uEnergy * exp(-near * near * 0.42);
+  for (int k = 0; k < 3; k++){
+    float sc = 14.0 + float(k) * 11.0; vec2 g = uv * sc + vec2(uTime * 0.010 * float(k + 1), uTime * 0.006);
+    vec2 id = floor(g); vec2 f = fract(g) - 0.5; float h = hash(id + float(k) * 17.0);
+    vec2 o = vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5; float tw = 0.5 + 0.5 * sin(uTime * (0.6 + h * 2.0) + h * 40.0);
+    col += vec3(0.56, 0.91, 0.85) * smoothstep(0.045, 0.0, length(f - o * 0.7)) * step(0.9, h) * tw * (0.22 - 0.05 * float(k));
+  }
+  vec3 lo = uInv * (ro - uCen); vec3 ld = uInv * rd;
+  float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+  if (solid(lo, ld, tN, tF, nN, nF, sN, sF, eN, eF, iN) && tN > 0.0){
+    vec3 p = lo + ld * tN; float facing = max(dot(-ld, nN), 0.0); float fres = pow(1.0 - facing, 3.0);
+    float pa; float sa; float ea; float pathG; float sX; float eX;
+    vec3 dr = through(p, ld, nN, 1.41, pa, sa, ea);
+    vec3 dg = through(p, ld, nN, 1.45, pathG, sX, eX);
+    vec3 db = through(p, ld, nN, 1.50, pa, sa, ea);
+    vec3 bent = vec3(world(uRot * dr).r, world(uRot * dg).g, world(uRot * db).b);
+    vec3 body = exp(-pathG * vec3(1.5, 0.38, 0.52) * 0.8);
+    vec3 c = mix(bent * body, world(uRot * reflect(ld, nN)), 0.06 + 0.9 * fres);
+    vec3 cN = tint(sN); vec3 cX = tint(sX);
+    float breath = (sN > 1.5 && sN < 2.5) ? 0.6 + 0.4 * sin(uTime * 1.8 + iN) : 1.0;
+    c += cN * (0.012 + 0.10 * fres) * breath * uEnergy;                 // a lit face glows from within
+    c += cX * 0.03 * body.g * uEnergy;                                  // the far side, seen through the body
+    float edge = exp(-eN * 90.0) + 0.35 * exp(-eX * 60.0) * body.g;      // edges burn
+    c += mix(vec3(0.16, 0.55, 0.48), cN, step(0.5, sN)) * edge * (0.35 + 0.45 * uEnergy);
+    vec3 mid = p + refract(ld, nN, 1.0 / 1.45) * pathG * 0.5;           // the lattice of light inside
+    c += CYAN * pow(noise(mid * 3.2 + vec3(0.0, uTime * 0.12, uTime * 0.05)), 3.0) * 0.05 * uEnergy;
+    c += vec3(0.5, 0.9, 0.85) * (1.0 - step(0.5, abs(iN - uHot))) * 0.07;         // the face under the pointer
+    col = c;
+  }
+  col *= 1.0 - 0.5 * pow(length(uv * vec2(0.75, 1.0)), 2.2);
+  col = 1.0 - exp(-col * 2.4);
+  col = pow(col, vec3(0.4545)); col = mix(col, col * col * (3.0 - 2.0 * col), 0.65) + (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.014;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+const mul = (m, v) => [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]];
+// rot(yaw, pitch) → the turn of the crystal as a column-major 3×3, and its inverse (its transpose)
+function rot(yaw, pitch) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+  const m = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+  return { m, inv: [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]] };
+}
+// faceAt(u, v, aspect, turn, centre, cut) → the face (0…31) a ray through that point of the screen enters by, or -1.
+// u, v run 0…1 from the top left. The same sum the shader does, so the page and the picture agree on which face it is.
+function faceAt(u, v, aspect, turn, centre, cut) {
+  const x = (u - 0.5) * aspect * FOV, y = (0.5 - v) * FOV, l = Math.hypot(x, y, 1);
+  const rd = mul(turn.inv, [x / l, y / l, -1 / l]), ro = mul(turn.inv, [-centre[0], -centre[1], CAMERA - centre[2]]);
+  let tN = -1e9, tF = 1e9, face = -1;
+  for (let i = 0; i < 16; i++) {
+    const n = NORMALS[i], r = i < 10 ? R_ICOSA : cut;
+    let dn = rd[0] * n[0] + rd[1] * n[1] + rd[2] * n[2]; if (Math.abs(dn) < 1e-5) dn = 1e-5;
+    const po = ro[0] * n[0] + ro[1] * n[1] + ro[2] * n[2], tp = (r - po) / dn, tm = (-r - po) / dn;
+    const ta = dn < 0 ? tp : tm, tb = dn < 0 ? tm : tp;
+    if (ta > tN) { tN = ta; face = dn < 0 ? i : i + 16; }
+    if (tb < tF) tF = tb;
+  }
+  return tN < tF && tN > 0 ? face : -1;
+}
+
+function mount(canvas, options) {
+  const opt = options || {};
+  let gl = null;
+  try { gl = canvas && canvas.getContext ? canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }) : null; } catch { gl = null; }
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const U = (n) => gl.getUniformLocation(prog, n);
+  const u = { res: U('uRes'), time: U('uTime'), rot: U('uRot'), inv: U('uInv'), cen: U('uCen'), n: U('uN[0]'), r: U('uR[0]'), state: U('uState[0]'), energy: U('uEnergy'), hot: U('uHot') };
+  gl.uniform3fv(u.n, new Float32Array(NORMALS.flat()));
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = { faces: new Float32Array(FACES), energy: opt.energy ?? 0.8, target: opt.energy ?? 0.8, centre: [0, 0, 0], yaw: 0.5, pitch: 0.18, vy: 0, vp: 0, drag: null, hot: -1, scale: 1, ms: 16, t: 0, last: 0, seen: true, raf: 0, dead: false, hover: null, pick: null, turn: rot(0.5, 0.18), cut: R_CUT };
+  const size = () => {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, d = Math.min(1.5, globalThis.devicePixelRatio || 1) * S.scale;
+    const W = Math.max(2, Math.round(w * d)), H = Math.max(2, Math.round(h * d));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    S.centre = typeof opt.centre === 'function' ? opt.centre(w, h) : [w > 820 ? 1.25 : 0, w > 820 ? 0 : 0.55, 0];
+  };
+  const draw = () => {
+    size();
+    S.turn = rot(S.yaw, S.pitch);
+    S.cut = R_CUT + 0.07 * Math.sin(S.t * 0.35);                        // the cut faces open and close: it breathes
+    const r = new Float32Array(16); for (let i = 0; i < 16; i++) r[i] = i < 10 ? R_ICOSA : S.cut;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.time, S.t); gl.uniformMatrix3fv(u.rot, false, new Float32Array(S.turn.m)); gl.uniformMatrix3fv(u.inv, false, new Float32Array(S.turn.inv));
+    gl.uniform3f(u.cen, S.centre[0], S.centre[1], S.centre[2]); gl.uniform1fv(u.r, r); gl.uniform1fv(u.state, S.faces); gl.uniform1f(u.energy, S.energy); gl.uniform1f(u.hot, S.hot);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const frame = (now) => {
+    if (S.dead) return;
+    S.raf = requestAnimationFrame(frame);
+    if (!S.seen || (typeof document !== 'undefined' && document.hidden)) { S.last = now; return; }
+    const dt = Math.min(0.05, (now - (S.last || now)) / 1000); S.last = now;
+    S.ms += ((dt * 1000) - S.ms) * 0.08;
+    if (S.ms > 30 && S.scale > 0.45) S.scale *= 0.92; else if (S.ms < 14 && S.scale < 1) S.scale = Math.min(1, S.scale * 1.03);
+    if (!still) { S.t += dt; if (!S.drag) { S.yaw += dt * 0.16 + S.vy; S.pitch += (0.18 + 0.12 * Math.sin(S.t * 0.22) - S.pitch) * 0.02 + S.vp; S.vy *= 0.94; S.vp *= 0.94; } }
+    S.energy += (S.target - S.energy) * 0.04;
+    draw();
+  };
+  const where = (e) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, b.width / b.height]; };
+  const face = (e) => { const [x, y, asp] = where(e); return faceAt(x, y, asp, S.turn, S.centre, S.cut); };
+  const down = (e) => { S.drag = { x: e.clientX, y: e.clientY, moved: 0 }; };
+  const move = (e) => {
+    if (S.drag) { const dx = e.clientX - S.drag.x, dy = e.clientY - S.drag.y; S.drag.x = e.clientX; S.drag.y = e.clientY; S.drag.moved += Math.abs(dx) + Math.abs(dy); S.yaw += dx * 0.006; S.pitch = Math.max(-1.2, Math.min(1.2, S.pitch + dy * 0.006)); S.vy = dx * 0.0006; S.vp = 0; if (still) draw(); return; }
+    const f = face(e); if (f !== S.hot) { S.hot = f; canvas.style.cursor = f >= 0 ? 'pointer' : 'grab'; if (S.hover) S.hover(f, e); if (still) draw(); }
+  };
+  const up = (e) => { const d = S.drag; S.drag = null; if (d && d.moved < 6 && S.pick) { const f = face(e); if (f >= 0) S.pick(f, e); } };
+  const leave = () => { S.drag = null; if (S.hot !== -1) { S.hot = -1; if (S.hover) S.hover(-1, null); if (still) draw(); } };
+  canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointerleave', leave);
+  canvas.style.cursor = 'grab'; canvas.style.touchAction = 'pan-y';
+  let io = null;
+  if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver((es) => { for (const e of es) S.seen = e.isIntersecting; }); io.observe(canvas); }
+  const onSize = () => { if (still) draw(); };
+  if (typeof addEventListener === 'function') addEventListener('resize', onSize);
+  draw();
+  S.raf = requestAnimationFrame(frame);
+  return {
+    FACES,
+    setFaces(states) { for (let i = 0; i < FACES; i++) S.faces[i] = Number(states && states[i]) || 0; if (still) draw(); },
+    setEnergy(x) { S.target = Math.max(0, Math.min(1.4, Number(x) || 0)); },
+    setCentre(fn) { opt.centre = fn; if (still) draw(); },
+    onHover(fn) { S.hover = fn; }, onPick(fn) { S.pick = fn; },
+    redraw: draw,
+    destroy() { S.dead = true; cancelAnimationFrame(S.raf); if (io) io.disconnect(); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointerleave', leave); if (typeof removeEventListener === 'function') removeEventListener('resize', onSize); },
+  };
+}
+return { FACES, STATE, NORMALS, rot, faceAt, mount };
+})();
+
+// vendor/house/house.js, inlined byte for byte (imports read the scopes above; export removed)
+const HOUSE = (() => {
+// house.js — the kit's motion: what makes a house page feel alive without saying anything untrue.
+//   reveal(root)          sections rise into place as they are reached
+//   light(root)           a soft light follows the pointer across cards
+//   count(el, text)       a receipt's number runs up to its value when first seen; the value written is exactly `text`
+//   bindScroll(crystal)   the crystal's light answers the scroll: brightest at the top, quieter as the page is read
+// Each is safe to call with nothing to act on, and does nothing where motion is not wanted.
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function reveal(root) {
+  const els = root && root.querySelectorAll ? [...root.querySelectorAll('.reveal')] : [];
+  if (typeof IntersectionObserver !== 'function' || still()) return;                 // nothing is hidden, so nothing needs showing
+  if (root.documentElement && root.documentElement.classList) root.documentElement.classList.add('js');   // only now may .reveal start hidden
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { threshold: 0.14 });
+  for (const el of els) io.observe(el);
+}
+
+function light(root) {
+  if (!root || !root.addEventListener || still()) return;
+  root.addEventListener('pointermove', (e) => {
+    const card = e.target && e.target.closest ? e.target.closest('.act') : null;
+    if (!card) return;
+    const b = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - b.left}px`); card.style.setProperty('--my', `${e.clientY - b.top}px`);
+  });
+}
+
+// count(el, text): text is the final, true text of the number (for example "31.6%"). Only its digits move, and only
+// on the way in: when it stops, the element holds exactly `text`.
+function count(el, text) {
+  const final = String(text), m = final.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/);
+  if (!el || !m || still() || typeof requestAnimationFrame !== 'function' || typeof IntersectionObserver !== 'function') { if (el) el.textContent = final; return; }
+  const to = Number(m[2]), places = (m[2].split('.')[1] || '').length;
+  el.textContent = final;
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    const t0 = performance.now(), run = (now) => { const k = Math.min(1, (now - t0) / 900), ease = 1 - (1 - k) ** 3; el.textContent = k < 1 ? `${m[1]}${(to * ease).toFixed(places)}${m[3]}` : final; if (k < 1) requestAnimationFrame(run); };
+    requestAnimationFrame(run);
+  }, { threshold: 0.4 });
+  io.observe(el);
+}
+
+function bindScroll(crystal, base) {
+  if (!crystal || typeof addEventListener !== 'function') return;
+  const top = base ?? 1, set = () => crystal.setEnergy(top * Math.max(0.35, 1 - (globalThis.scrollY || 0) / ((globalThis.innerHeight || 800) * 1.2)));
+  addEventListener('scroll', set, { passive: true }); set();
+}
+return { reveal, light, count, bindScroll };
+})();
+
+// vendor/organs/genome-spec.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const GENOME = (() => {
+// genome-spec.mjs — the contract a self-rolling build fills in, and the guard on its rail.
+//
+// A build that makes its own next version is given five things, and no more:
+//   seed             version 1: the smallest build that runs and passes its own gate
+//   fitness          what "better" means, as a number that one named checker file works out
+//   controls         the four checks every version must beat, on every round: the version before it (which may be the
+//                    judge), and clones of it, plain extra training and a check from outside, each a file and bytes of
+//                    its own that reaches no other
+//   mutable_surface  the files the next version may change
+//   stop             when the rolling ends: a hard count of rounds, and a count of rounds with no gain
+//
+// THE RAIL: the gate sits outside what the loop may change. A loop that can edit its own judge will cheat it.
+//   validate(spec)          refuses a spec that leaves any judge, the spec itself, the constitution or the files that
+//                           decide what runs (ALWAYS) inside the mutable surface, one whose controls are not four separate
+//                           files, one that spells one file two ways, and one with no stop. Given an `imports` reader (and
+//                           `files`, to list a constitution folder), it also refuses a judge that imports a file the loop
+//                           may change, and a control that reaches the judge, the seed's gate or another control.
+//   guard(spec, changed)    rules on one proposed change, by name: every changed file inside the surface, outside all that
+//                           is protected, and never a name that decides what runs, at any depth.
+//   pinnable(spec)          everything the seal must pin: each judge, the spec, the constitution, every ALWAYS name, what
+//                           git reads (.git/config, hooks, commondir, config.worktree, info, objects/info, worktrees,
+//                           modules), and "." = every file outside the surface (outside(): the whole tree, nested folders
+//                           and ignored files included). A name can be reached through a link; a pin cannot, so the pins,
+//                           read again around every judge, are what holds the rail.
+//   seal(spec, pins)        hashes the spec with those pins, and refuses clones, plain training or the check from outside
+//                           when its bytes are the judge's, the seed gate's, the last-version check's or another's (a copy
+//                           or a hard link is one check under two names). verify(sealed, held) is true only when the seal
+//                           is whole AND its hash is the one held where the loop cannot reach. pinned(sealed, now) says
+//                           what moved.
+//   specFile(text)          reads a spec file only in its one canonical form; and seal() refuses a spec whose own file is
+//                           not that text, so the bytes a person reads are the bytes the seal holds.
+//   waits(spec, act)        true unless the act is a plain edit: every other act stops for a person.
+//
+// What the contract asks of the hands that use it, because code here cannot check it:
+//   · a judge runs the build in a process of its own and never imports it; no process of the build runs while a judge
+//     runs; a judge is started as an absolute node binary, reading only the repository (node --permission); the build
+//     runs with no write outside its surface. A pin proves the state at the moment it is read, nothing between reads.
+//   · a change list comes from the engine's own look at the whole tree, never the proposer's word; an imports reader
+//     returns real paths and every file a check loads, dynamic imports and spawned processes included (a reader that
+//     cannot see one returns null for that file); a link is pinned by its target and by what it reaches.
+//   · what CI runs is the commit: pins are read from the commit as well as the working tree, and git runs with no global
+//     or system config. Git config outside the repository, and files outside it, can only be stated here, never pinned.
+//   · the hash a seal is checked against is kept outside the build's own clone: another repository, a page, a person's
+//     record. A commit in the build's own .git is inside its reach.
+// Every function reads one plain-data snapshot of what it is given (at most MAX_VALUES values and MAX_TEXT characters)
+// and works only on that. Nothing here throws on bad input: a bad spec is refused with its faults listed.
+
+const freeze = (x) => Object.freeze(x);
+const CONTROLS = freeze(['previous', 'clones', 'plain-training', 'external']);
+// acts that stop for a person: these always, and in fact every act but a plain edit (see waits)
+const PERSON = freeze(['new-weights', 'publish', 'pay', 'delete']);
+const FREE = freeze(['edit']);
+// never the loop's to change, whatever a spec says: the history, the CI, and every file that decides what runs or how
+const ALWAYS = freeze(['.git', '.github', '.gitlab-ci.yml', '.circleci', '.husky', '.gitattributes', '.gitmodules', 'node_modules', 'package.json', 'package-lock.json', 'npm-shrinkwrap.json', '.npmrc', '.yarnrc', '.yarnrc.yml', '.yarn', 'yarn.lock', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.pnpmfile.cjs', 'bun.lockb', 'bunfig.toml', 'deno.json', 'deno.jsonc', 'import_map.json', '.nvmrc', '.node-version', '.tool-versions', 'tsconfig.json', 'jsconfig.json', '.babelrc', '.mocharc.json', 'makefile', 'dockerfile']);
+// what git reads from inside .git that decides what it runs: each is pinned (the rest of .git moves with every commit)
+const GIT_PINS = freeze(['.git/commondir', '.git/config', '.git/config.worktree', '.git/hooks', '.git/info', '.git/modules', '.git/objects/info', '.git/worktrees']);
+// names that decide what runs wherever they sit, not only at the top
+const ANY_DEPTH = freeze(['.git', 'node_modules', 'package.json', 'package-lock.json', '.npmrc']);
+// a top-level name that matches one of these is held like an ALWAYS name (by guard: it cannot be listed one by one)
+const ALWAYS_LIKE = [/^\.env(\.|$)/, /^[a-z0-9_-]+\.config\.(js|cjs|mjs|ts|cts|mts|json)$/, /^\.mocharc/, /^\.babelrc/];
+const ABSENT = 'absent';
+const MAX_ROUNDS = 1000;
+const MAX_LIST = 1000;
+const MAX_VALUES = 1000000;
+const MAX_TEXT = 32 * 1024 * 1024;
+const MAX_CHANGED = 10000, MAX_FILES = 5000, MAX_EDGES = 50000;
+const KINDS = ['file', 'folder', 'link'];
+
+const KEYS = ['genome', 'name', 'self', 'seed', 'fitness', 'controls', 'mutable_surface', 'subject', 'constitution', 'stop'];
+const INNER = { seed: ['version', 'gate'], fitness: ['metric', 'direction', 'checker', 'min_gain'], stop: ['rounds', 'flat', 'spend', 'person'], spend: ['limit', 'unit'], control: ['kind', 'checker'] };
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const isText = (x) => typeof x === 'string' && x.trim().length > 0 && x.length <= 400;
+const SEG = /^[A-Za-z0-9._-]+$/;
+const HEX = /^[0-9a-f]{64}$/;
+const DEVICE = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\.|$)/i;   // names Windows sends to a device, not a file
+
+/** canon(x) → one text for one value: keys in order, no spaces. null for anything that is not plain JSON data: a value
+ *  JSON cannot carry, a getter, an object with its own prototype, an array with a hole or an extra key, a loop, or more
+ *  than MAX_VALUES values or MAX_TEXT characters (a value shared many times over is small in memory and huge as text). */
+const LIMITS = freeze({ values: MAX_VALUES, text: MAX_TEXT, depth: 40 });
+function canon(x) { return canonWithin(x, LIMITS); }
+/** canonWithin(x, limits) → canon under the given budget { values, text, depth }: the same walk, so its edges can be
+ *  tried on small values; canon() is this with LIMITS. */
+function canonWithin(x, limits) {
+  const max = isObj(limits) ? limits : LIMITS;
+  let values = 0, text = 0;
+  const leaf = (t) => { text += t.length; if (text > max.text) throw new Error('too long'); return t; };
+  const walk = (v, depth) => {
+    if (depth > max.depth || ++values > max.values) throw new Error('too big');
+    if (v === null || typeof v === 'boolean' || typeof v === 'string') return leaf(JSON.stringify(v));
+    if (typeof v === 'number') { if (!Number.isFinite(v)) throw new Error('not a number JSON carries'); return leaf(JSON.stringify(v)); }
+    if (typeof v !== 'object') throw new Error('not JSON');
+    const proto = Object.getPrototypeOf(v), keys = Reflect.ownKeys(v);
+    // an own data property, or a throw (a missing one throws on its own when asked for its value)
+    const value = (k) => { const d = Object.getOwnPropertyDescriptor(v, k); if (!('value' in d) || (!Array.isArray(v) && !d.enumerable)) throw new Error('not plain data'); return d.value; };
+    if (Array.isArray(v)) {
+      if (proto !== Array.prototype || keys.length !== v.length + 1) throw new Error('an array with a hole, or more than its items');
+      const out = [];
+      for (let i = 0; i < v.length; i++) out.push(walk(value(String(i)), depth + 1));
+      return '[' + out.join(',') + ']';
+    }
+    if ((proto !== Object.prototype && proto !== null) || keys.some((k) => typeof k !== 'string')) throw new Error('not plain data');
+    return '{' + keys.slice().sort().map((k) => leaf(JSON.stringify(k)) + ':' + walk(value(k), depth + 1)).join(',') + '}';
+  };
+  try { return walk(x, 0); } catch { return null; }
+}
+
+/** plain(x) → a plain-data copy of x, read once; undefined when x is not plain JSON data. */
+function plain(x) { const t = canon(x); return t === null ? undefined : JSON.parse(t); }
+
+/** norm(p) → { key, dir } for a path inside the repository, or null. The grammar is narrow on purpose, so two spellings
+ *  cannot name one file: plain letters, digits, dot, dash and underscore, parts joined by "/", no "." or ".." part, no
+ *  part ending in a dot, no device name, no backslash, no pattern. A trailing "/" names a folder. Case is folded. */
+function norm(p) {
+  if (typeof p !== 'string' || p.length === 0 || p.length > 240) return null;
+  const dir = p.endsWith('/'), parts = (dir ? p.slice(0, -1) : p).split('/');
+  for (const s of parts) if (!SEG.test(s) || s.endsWith('.') || DEVICE.test(s)) return null;   // "." and ".." end in a dot too
+  return { key: parts.join('/').toLowerCase(), dir };
+}
+
+/** covers(a, b): a names b, or a folder that holds b, said of names alone. overlap: either covers the other. */
+function covers(a, b) {
+  const x = norm(a), y = norm(b);
+  return x !== null && y !== null && (x.key === y.key || y.key.startsWith(x.key + '/'));
+}
+const overlap = (a, b) => covers(a, b) || covers(b, a);
+const keyCovers = (x, y) => x === y || y.startsWith(x + '/');
+const file = (p) => { const n = norm(p); return n !== null && !n.dir; };
+const show = (x) => (typeof x === 'string' ? x.slice(0, 240) : '(not text)');
+const spell = (p) => (p.endsWith('/') ? p.slice(0, -1) : p);
+// is key k, or a folder that holds it, in the set? (a walk up its own folders: as long as the path, never the set)
+const within = (set, k) => { const parts = k.split('/'); return parts.some((_, n) => set.has(parts.slice(0, n + 1).join('/'))); };
+/** deep(key) → the name that decides what runs, when one sits anywhere in the path, else null. */
+const deep = (key) => key.split('/').find((s) => ANY_DEPTH.includes(s)) || null;
+const alwaysLike = (key) => { const top = key.split('/')[0]; return ALWAYS_LIKE.some((re) => re.test(top)) ? top : null; };
+/** treePath(p): a path as a real tree holds it, for pins only: any characters but "/" between parts, no empty part, no
+ *  "." or ".." part, no backslash, no NUL. Case is kept: the disk's own spelling. */
+const treePath = (p) => typeof p === 'string' && p.length <= 4096 && !/[\\\u0000]/.test(p) && p.split('/').every((s) => s.length > 0 && s !== '.' && s !== '..');
+
+// the protected entries of a plain spec, each with what it is; bad paths are left out here and reported by validate()
+const JUDGE = 'judge', ALL = 'always';
+function guarded(s) {
+  const out = ALWAYS.map((path) => ({ path, what: 'always protected', kind: ALL }));
+  if (!isObj(s)) return out;
+  const add = (path, what, kind) => { if (norm(path)) out.push({ path, what, kind }); };
+  if (isObj(s.fitness)) add(s.fitness.checker, 'the fitness checker', JUDGE);
+  if (Array.isArray(s.controls)) for (const c of s.controls) if (isObj(c)) add(c.checker, 'the check against ' + show(c.kind), JUDGE);
+  if (isObj(s.seed)) add(s.seed.gate, 'the gate of the seed', JUDGE);
+  add(s.self, 'the spec itself', 'self');
+  if (Array.isArray(s.constitution)) for (const p of s.constitution) add(p, 'the constitution', 'constitution');
+  return out;
+}
+
+/** protectedOf(spec) → every path the loop may never change, each with what it is. */
+function protectedOf(spec) {
+  try { return guarded(plain(spec)).map(({ path, what }) => ({ path, what })); } catch { return ALWAYS.map((path) => ({ path, what: 'always protected' })); }
+}
+
+function check(s, opts) {
+  // at most MAX_LIST faults are listed, then one more saying there were too many: a spec that breaks the rail a
+  // million ways is refused as surely as one that breaks it once, and listing every way would cost more than reading it
+  const faults = [], said = new Set(), say = (code, at, why) => {
+    const k = code + '\u0000' + at + '\u0000' + why;
+    if (said.has(k) || said.size > MAX_LIST) return;
+    said.add(k);
+    faults.push(said.size > MAX_LIST ? { code: 'too-many-faults', at: '', why: 'more faults than are worth listing: the spec is refused' } : { code, at, why });
+  };
+  if (!isObj(s)) return [{ code: 'not-a-spec', at: '', why: 'a spec is an object of plain data' }];
+  const strict = (obj, allowed, at) => { for (const k of Object.keys(obj)) if (!allowed.includes(k)) say('unknown-key', at + k, 'a spec holds only what the contract names'); };
+  strict(s, KEYS, '');
+  if (s.genome !== '1') say('format', 'genome', 'this kernel reads format "1"');
+  if (!isText(s.name)) say('no-name', 'name', 'the build has a name');
+  if (!file(s.self)) say('no-self', 'self', 'the spec says where its own file is, so that file can be protected');
+
+  if (!isObj(s.seed)) say('no-seed', 'seed', 'a spec starts from a seed that runs');
+  else {
+    strict(s.seed, INNER.seed, 'seed.');
+    if (!isText(s.seed.version)) say('no-seed', 'seed.version', 'the seed has a version');
+    if (!file(s.seed.gate)) say('no-seed-gate', 'seed.gate', 'the seed names the file of its own gate');
+  }
+  if (!isObj(s.fitness)) say('no-fitness', 'fitness', 'a spec says what better means');
+  else {
+    strict(s.fitness, INNER.fitness, 'fitness.');
+    if (!isText(s.fitness.metric)) say('no-fitness', 'fitness.metric', 'better is a named number');
+    if (s.fitness.direction !== 'higher' && s.fitness.direction !== 'lower') say('no-direction', 'fitness.direction', 'better is higher or lower');
+    if (!file(s.fitness.checker)) say('no-checker', 'fitness.checker', 'one named file works the number out');
+    if (s.fitness.min_gain !== undefined && !(Number.isFinite(s.fitness.min_gain) && s.fitness.min_gain >= 0)) say('bad-gain', 'fitness.min_gain', 'the smallest gain that counts is a number, zero or more');
+  }
+
+  // the four controls: all of them, each once, each its own file; only the check against the last version may be the
+  // fitness checker, and none may be the seed's own gate
+  const judgeKey = isObj(s.fitness) && file(s.fitness.checker) ? norm(s.fitness.checker).key : null;
+  const gateKey = isObj(s.seed) && file(s.seed.gate) ? norm(s.seed.gate).key : null;
+  const controlKey = {};
+  if (!Array.isArray(s.controls)) say('no-controls', 'controls', 'the four controls ride on every round');
+  else if (s.controls.length > MAX_LIST) say('too-long', 'controls', 'at most ' + MAX_LIST + ' entries');
+  else {
+    const seen = [];
+    s.controls.forEach((c, i) => {
+      const at = 'controls[' + i + ']';
+      if (!isObj(c)) { say('bad-control', at, 'a control is an object'); return; }
+      strict(c, INNER.control, at + '.');
+      if (!CONTROLS.includes(c.kind)) { say('bad-control', at + '.kind', 'a control is one of: ' + CONTROLS.join(', ')); return; }
+      if (seen.includes(c.kind)) { say('control-twice', at + '.kind', 'each control is named once'); return; }
+      seen.push(c.kind);
+      if (!file(c.checker)) { say('no-checker', at + '.checker', 'each control names the file that runs it'); return; }
+      controlKey[c.kind] = norm(c.checker).key;
+    });
+    for (const k of CONTROLS) if (!seen.includes(k)) say('control-missing', 'controls', 'no control against: ' + k);
+    for (const k of CONTROLS) {
+      const key = controlKey[k];
+      if (key === undefined) continue;
+      if (k !== 'previous' && key === judgeKey) say('control-is-the-judge', 'controls', 'the check against ' + k + ' is the fitness checker again: it must be a file of its own');
+      if (key === gateKey) say('control-is-the-seed-gate', 'controls', 'the check against ' + k + ' is the seed\'s own gate: it must be a file of its own');
+    }
+    const byFile = {};
+    for (const k of CONTROLS) if (controlKey[k] !== undefined) (byFile[controlKey[k]] ||= []).push(k);
+    for (const [key, kinds] of Object.entries(byFile)) if (kinds.length > 1) say('controls-share-a-file', 'controls', kinds.join(' and ') + ' are one file (' + key + '): four controls are four files');
+  }
+
+  const paths = (list, at, need) => {
+    if (list === undefined && !need) return [];
+    if (!Array.isArray(list)) { say(need ? 'no-surface' : 'bad-list', at, need ? 'at least one path the loop may change' : 'a list of paths'); return []; }
+    if (list.length > MAX_LIST) { say('too-long', at, 'at most ' + MAX_LIST + ' entries'); return []; }
+    const good = list.filter((p, i) => { if (norm(p)) return true; say('bad-path', at + '[' + i + ']', 'not a plain path inside the repository: no pattern, no "..", no backslash, no device name'); return false; });
+    if (need && good.length === 0 && list.length === 0) say('no-surface', at, 'at least one path the loop may change');
+    return good;
+  };
+  const surface = paths(s.mutable_surface, 'mutable_surface', true);
+  paths(s.constitution, 'constitution', false);
+  const subject = paths(s.subject, 'subject', false);
+  for (const p of subject) {
+    if (!file(p)) say('subject-not-a-file', 'subject', p + ' is a folder: name the files themselves');
+    else if (!surface.some((m) => covers(m, p))) say('subject-not-mutable', 'subject', p + ' is not inside the mutable surface');
+  }
+
+  if (!isObj(s.stop)) say('no-stop', 'stop', 'a spec with no stop would roll for ever');
+  else {
+    strict(s.stop, INNER.stop, 'stop.');
+    const r = s.stop.rounds, f = s.stop.flat, hard = Number.isInteger(r) && r >= 1 && r <= MAX_ROUNDS;
+    if (!hard) say('no-stop', 'stop.rounds', 'a hard count of rounds, from 1 to ' + MAX_ROUNDS);
+    if (!(Number.isInteger(f) && f >= 1)) say('no-stop', 'stop.flat', 'the count of rounds with no gain that ends the roll, 1 or more');
+    else if (hard && f > r) say('no-stop', 'stop.flat', 'the count of flat rounds cannot pass the hard count');
+    if (s.stop.spend !== undefined) {
+      const sp = s.stop.spend;
+      if (!isObj(sp)) say('bad-spend', 'stop.spend', 'a spend wall is a limit and its unit');
+      else { strict(sp, INNER.spend, 'stop.spend.'); if (!(Number.isFinite(sp.limit) && sp.limit >= 0) || !isText(sp.unit)) say('bad-spend', 'stop.spend', 'a spend wall is a limit, zero or more, and its unit'); }
+    }
+    if (s.stop.person !== undefined && !(Array.isArray(s.stop.person) && s.stop.person.length <= MAX_LIST && s.stop.person.every(isText))) say('bad-person', 'stop.person', 'a list of the acts that wait for a person');
+  }
+
+  // one file, one spelling: the pins name files as the spec spells them, and a case-blind disk is not every disk
+  const prot = guarded(s).map((g) => ({ ...g, key: norm(g.path).key, label: g.what + ' (' + g.path + ')' }));
+  const spelt = new Map();
+  for (const g of prot) {
+    if (g.kind === ALL) continue;
+    const was = spelt.get(g.key), now = spell(g.path);
+    if (was === undefined) spelt.set(g.key, now);
+    else if (was !== now) say('two-spellings', g.path, was + ' and ' + now + ' fold to one name: spell it one way');
+  }
+
+  // the rail: nothing protected is inside what the loop may change, and no part of the surface is a name that decides
+  // what runs. Every path is turned into its key once.
+  for (const m of surface) {
+    const mk = norm(m).key;
+    let hit = false;
+    for (const g of prot) if (keyCovers(mk, g.key) || keyCovers(g.key, mk)) { hit = true; say('gate-in-surface', 'mutable_surface', g.label + ' is inside what the loop may change (' + m + ')'); }
+    const d = deep(mk), like = alwaysLike(mk);
+    if (hit) continue;
+    if (d) say('gate-in-surface', 'mutable_surface', 'always protected (' + d + ', at any depth) is inside what the loop may change (' + m + ')');
+    else if (like) say('gate-in-surface', 'mutable_surface', 'always protected (' + like + ') is inside what the loop may change (' + m + ')');
+  }
+
+  // with a way to read imports: no judge imports a file the loop may change; nothing a judge loads sits in .git where
+  // no pin holds it; and no control but the last-version one reaches the judge, the seed's gate or another control
+  if (isObj(opts) && typeof opts.imports === 'function') {
+    const surfaceKeys = new Set(surface.map((m) => norm(m).key)), gitPins = new Set(GIT_PINS);
+    const roots = [];
+    for (const g of prot) {
+      if (g.kind === JUDGE || (g.kind === 'constitution' && file(g.path))) { roots.push(g.path); continue; }
+      if (g.kind !== 'constitution') continue;
+      // a constitution folder: every file in it is a root, so a runner kept there is followed too
+      let list;
+      try { list = typeof opts.files === 'function' ? opts.files(g.path) : null; } catch { list = null; }
+      if (!Array.isArray(list) || !list.every(file)) { say('imports-unread', g.path, 'the files in this folder could not be listed, so what they import cannot be followed'); continue; }
+      roots.push(...list);
+    }
+    const graph = new Map(), bad = new Set();
+    let edges = 0, cut = false;
+    const depsOf = (at) => {
+      const k = norm(at).key;
+      if (graph.has(k)) return graph.get(k);
+      let next;
+      try { next = opts.imports(at); } catch { next = null; }
+      if (!Array.isArray(next)) { if (!bad.has(k)) { bad.add(k); say('imports-unread', at, 'its imports could not be read'); } graph.set(k, []); return []; }
+      const ok = [];
+      for (const dep of next) {
+        if (++edges > MAX_EDGES) { cut = true; break; }
+        if (!file(dep)) { say('bad-import', at, 'imports something that is not a plain file in the repository: ' + show(dep)); continue; }
+        ok.push(dep);
+      }
+      graph.set(k, ok);
+      return ok;
+    };
+    // one walk from all the roots at once: each file is read once, each edge looked at once
+    const walk = (from) => {
+      const seen = new Set(from.map((r) => norm(r).key)), queue = [...from];
+      for (let i = 0; i < queue.length && !cut; i++) {
+        if (seen.size > MAX_FILES) { cut = true; break; }
+        for (const dep of depsOf(queue[i])) {
+          const k = norm(dep).key;
+          if (seen.has(k)) continue;
+          seen.add(k);
+          if (within(surfaceKeys, k)) { say('judge-imports-surface', queue[i], 'imports ' + dep + ', which the loop may change: a judge runs the build in a process of its own, it never imports it'); continue; }
+          if (k.startsWith('.git/') && !within(gitPins, k)) say('judge-leans-on-unpinned', queue[i], 'imports ' + dep + ', inside .git where no pin holds it');
+          queue.push(dep);
+        }
+      }
+      return seen;
+    };
+    walk([...new Set(roots)]);
+    const others = (k) => [['the fitness checker', judgeKey], ['the seed\'s gate', gateKey], ...CONTROLS.filter((o) => o !== k).map((o) => ['the check against ' + o, controlKey[o]])];
+    for (const k of ['clones', 'plain-training', 'external']) {
+      if (controlKey[k] === undefined) continue;   // a control with no file of its own is already a fault; after a cut, a walk returns at once
+      const reach = walk([s.controls.find((c) => isObj(c) && c.kind === k).checker]);
+      for (const [name, key] of others(k)) if (key && key !== controlKey[k] && reach.has(key)) say('control-not-on-its-own', 'controls', 'the check against ' + k + ' reaches ' + name + ' (' + key + '): each control must stand on its own');
+    }
+    if (cut) say('imports-unread', '', 'too many files or imports to follow');
+  }
+  return faults;
+}
+
+/** validate(spec, { imports, files }) → { ok, faults: [{ code, at, why }] }. imports(path) returns the real paths a file
+ *  loads; files(folder) returns the files a constitution folder holds. */
+function validate(spec, opts) {
+  try {
+    const s = plain(spec);
+    if (s === undefined) return { ok: false, faults: [{ code: 'not-plain-data', at: '', why: 'a spec is plain data: no getters, no holes, nothing JSON cannot carry' }] };
+    const faults = check(s, opts);
+    return { ok: faults.length === 0, faults };
+  } catch { return { ok: false, faults: [{ code: 'unreadable', at: '', why: 'the spec could not be read' }] }; }
+}
+
+/** guard(spec, changed) → { ok, changed, refused: [{ path, why }] }: the rail, for one proposed change, by name. */
+function guard(spec, changed) {
+  try {
+    const list = plain(changed);
+    if (!Array.isArray(list)) return { ok: false, changed: 0, refused: [{ path: '', why: 'a change is a list of file paths' }] };
+    if (list.length > MAX_CHANGED) return { ok: false, changed: list.length, refused: [{ path: '', why: 'too many changes in one round' }] };
+    const s = plain(spec);
+    if (s === undefined || check(s).length > 0) return { ok: false, changed: list.length, refused: list.map((c) => ({ path: show(c), why: 'the spec is not valid' })) };
+    const prot = guarded(s).map((g) => ({ ...g, key: norm(g.path).key })), surface = new Set(s.mutable_surface.map((m) => norm(m).key)), refused = [];
+    for (const c of list) {
+      if (!file(c)) { refused.push({ path: show(c), why: 'not a plain file path' }); continue; }
+      const k = norm(c).key, hit = prot.find((g) => keyCovers(g.key, k) || keyCovers(k, g.key)), d = deep(k), like = alwaysLike(k);
+      if (hit) refused.push({ path: c, why: 'protected: ' + hit.what });
+      else if (d) refused.push({ path: c, why: 'protected: decides what runs (' + d + ')' });
+      else if (like) refused.push({ path: c, why: 'protected: decides what runs (' + like + ')' });
+      else if (!within(surface, k)) refused.push({ path: c, why: 'outside what the loop may change' });
+    }
+    return { ok: refused.length === 0, changed: list.length, refused };
+  } catch { return { ok: false, changed: 0, refused: [{ path: '', why: 'the change could not be read' }] }; }
+}
+
+async function sha256(text) {
+  const bytes = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** pinnable(spec) → the names a seal must pin, each as the spec spells it: each judge, the spec, each part of the
+ *  constitution (a folder too), every ALWAYS name, what git reads (GIT_PINS), and "." for every file outside the
+ *  surface. A hand reads each one: a file is the SHA-256 of the bytes read through it (a link followed), the spec file
+ *  is the spec in its canonical text (specFile), a folder is treeHash() of what it holds, "." is treeHash(outside(spec,
+ *  the whole tree)), and nothing there is ABSENT. Empty for a spec that is not valid. */
+function pinnable(spec) {
+  try {
+    const s = plain(spec);
+    if (check(s).length > 0) return [];
+    const keys = new Set(['.', ...GIT_PINS]);
+    for (const g of guarded(s)) if (g.path !== '.git') keys.add(spell(g.path));
+    return [...keys].sort();
+  } catch { return []; }
+}
+// what must be there to be sealed: each judge, the spec itself, and the top of the repository
+const mustExist = (s) => new Set(['.', ...guarded(s).filter((g) => g.kind === JUDGE || g.kind === 'self').map((g) => spell(g.path))]);
+
+/** outside(spec, entries) → the entries [{ path, kind, sha, target? }] of the whole tree that the "." pin covers: every
+ *  one the surface does not hold, nested folders and ignored files included, leaving out .git and the top node_modules
+ *  (each pinned by its own names), sorted by path. null for a spec that is not valid, or entries that are not a tree. */
+function outside(spec, entries) {
+  try {
+    const s = plain(spec), list = plain(entries);
+    if (check(s).length > 0) return null;   // only a valid contract says what the surface is
+    const surface = new Set(s.mutable_surface.map((m) => norm(m).key)), out = new Map();
+    for (const e of list) {   // anything but a list of entries throws here, or fails the line below
+      if (!treePath(e.path)) return null;
+      const top = e.path.split('/')[0];
+      if (top === '.git' || top === 'node_modules' || within(surface, e.path.toLowerCase())) continue;
+      if (out.has(e.path)) return null;   // a path listed twice is not a tree
+      out.set(e.path, e);
+    }
+    return [...out.keys()].sort().map((p) => out.get(p));
+  } catch { return null; }
+}
+
+/** treeHash(entries) → the pin of a folder or of ".": the SHA-256 of its entries [{ path, kind, sha, target? }], one per
+ *  line, sorted. A path is the disk's own (any name but "." and "..": scoped packages, spaces, capitals). kind is file,
+ *  folder or link; a link carries its target, and its sha is the hash of what it reaches (ABSENT when it reaches
+ *  nothing). null when an entry is not whole or a path comes twice. */
+async function treeHash(entries) {
+  try {
+    const list = plain(entries), seen = new Set(), lines = [];
+    for (const e of list) {   // anything but a list of entries throws here, or fails the line below
+      if (!treePath(e.path) || !KINDS.includes(e.kind) || typeof e.sha !== 'string' || !(HEX.test(e.sha) || e.sha === ABSENT)) return null;
+      if ((e.kind === 'link') !== (typeof e.target === 'string' && e.target.length > 0 && e.target.length <= 4096 && !e.target.includes('\u0000'))) return null;
+      if (seen.has(e.path)) return null;
+      seen.add(e.path); lines.push(e.kind + '\u0000' + e.path + '\u0000' + e.sha + '\u0000' + (e.kind === 'link' ? e.target : ''));
+    }
+    return sha256(lines.sort().join('\n'));
+  } catch { return null; }
+}
+
+const pinFaults = async (s, pins) => {
+  if (!isObj(pins)) return [{ code: 'no-pins', at: 'pins', why: 'a seal carries the hash of each protected file' }];
+  const faults = [], need = pinnable(s), must = mustExist(s);
+  for (const k of need) {
+    const v = Object.hasOwn(pins, k) ? pins[k] : undefined;
+    if (typeof v === 'string' && (HEX.test(v) || (v === ABSENT && !must.has(k)))) continue;
+    faults.push({ code: 'no-pin', at: k, why: must.has(k) ? 'no SHA-256 for this: it must be there to be sealed' : 'no SHA-256 (or "absent") for this protected name' });
+  }
+  for (const k of Object.keys(pins)) if (!need.includes(k)) faults.push({ code: 'stray-pin', at: k, why: 'a pin for a name the spec does not protect' });
+  if (faults.length > 0) return faults;
+  // four controls are four checks: the same bytes under two names (a copy, a hard link) are one check. The last-version
+  // check may be the judge; the other three must each be bytes of their own (validate() has already made the names differ)
+  const named = [['the fitness checker', s.fitness.checker], ['the seed\'s gate', s.seed.gate], ['the check against previous', s.controls.find((c) => c.kind === 'previous').checker], ...s.controls.filter((c) => c.kind !== 'previous').map((c) => ['the check against ' + c.kind, c.checker])];
+  for (let j = 3; j < named.length; j++) {
+    for (let i = 0; i < j; i++) {
+      const [a, pa] = named[i], [b, pb] = named[j];
+      if (pins[pa] === pins[pb]) faults.push({ code: 'controls-same-bytes', at: pb, why: a + ' and ' + b + ' are the same bytes: four controls are four checks' });
+    }
+  }
+  // the spec file is this spec, in its one canonical form (one line, or two-space indented; LF; a newline at the end or
+  // not): the bytes a person reads are the bytes the seal holds, so a key written twice cannot read one way and seal another
+  const one = canon(s), pretty = JSON.stringify(JSON.parse(one), null, 2), self = spell(s.self);
+  const forms = await Promise.all([one, one + '\n', pretty, pretty + '\n'].map((text) => sha256(text)));
+  if (!forms.includes(pins[self])) faults.push({ code: 'spec-file-not-canonical', at: self, why: 'the pinned spec file is not this spec in its one canonical form: what a person reads and what is sealed must be the same bytes' });
+  return faults;
+};
+
+/** seal(spec, pins) → { ok, sealed: { spec, pins, hash } } or { ok: false, faults }. */
+async function seal(spec, pins) {
+  try {
+    const s = plain(spec), p = plain(pins);
+    if (s === undefined) return { ok: false, faults: [{ code: 'not-plain-data', at: '', why: 'a spec is plain data: no getters, no holes, nothing JSON cannot carry' }] };
+    const v = check(s);
+    const faults = v.length > 0 ? v : p === undefined ? [{ code: 'no-pins', at: 'pins', why: 'a seal carries the hash of each protected file' }] : await pinFaults(s, p);
+    if (faults.length > 0) return { ok: false, faults };
+    return { ok: true, sealed: { spec: s, pins: p, hash: await sha256(canon({ spec: s, pins: p })) } };
+  } catch { return { ok: false, faults: [{ code: 'unreadable', at: '', why: 'the spec or the pins could not be read' }] }; }
+}
+
+/** whole(sealed) → true when the seal agrees with itself: a valid spec, a pin for each protected name, and the hash of
+ *  both. It does not say the seal is the one that was made: verify() does that. */
+async function whole(sealed) {
+  try {
+    const x = plain(sealed);   // not an object: reading its spec throws, and the answer is no
+    if (check(x.spec).length > 0 || (await pinFaults(x.spec, x.pins)).length > 0) return false;
+    return x.hash === (await sha256(canon({ spec: x.spec, pins: x.pins })));
+  } catch { return false; }
+}
+
+/** verify(sealed, held) → true only when the seal is whole AND its hash is the one held outside the loop's reach. */
+async function verify(sealed, held) {
+  const x = plain(sealed);
+  return typeof held === 'string' && HEX.test(held) && isObj(x) && x.hash === held && whole(x);
+}
+
+/** pinned(sealed, now) → { ok, moved }: now maps each name to its pin as it is. A pin missing from `now`, or different,
+ *  has moved. */
+function pinned(sealed, now) {
+  try {
+    const x = plain(sealed), n = plain(now);   // a seal that is not an object throws on its pins, and the answer is no
+    if (!isObj(x.pins) || !isObj(n)) return { ok: false, moved: [] };
+    const moved = Object.keys(x.pins).filter((k) => !(typeof x.pins[k] === 'string' && Object.hasOwn(n, k) && n[k] === x.pins[k])).sort();
+    return { ok: moved.length === 0 && Object.keys(x.pins).length > 0, moved };
+  } catch { return { ok: false, moved: [] }; }
+}
+
+/** specFile(text) → { ok, spec } or { ok: false, why }: a spec file is read only when its text is the one canonical form
+ *  of what it holds (one line, or two-space indented, keys in order). A key written twice, or out of order, could read
+ *  one way to a person and another to a parser: such a file is refused. */
+function specFile(text) {
+  if (typeof text !== 'string' || text.length > MAX_TEXT) return { ok: false, why: 'a spec file is text, of at most MAX_TEXT characters' };
+  const body = text.replace(/\r\n/g, '\n').replace(/\n$/, '');
+  let parsed;
+  try { parsed = JSON.parse(body); } catch { return { ok: false, why: 'the spec file is not JSON' }; }
+  const one = canon(parsed);
+  if (one === null || (body !== one && body !== JSON.stringify(JSON.parse(one), null, 2))) return { ok: false, why: 'the spec file is not in its one canonical form: keys in order, each once' };
+  return { ok: true, spec: JSON.parse(one) };
+}
+
+/** waits(spec, act) → false only for a plain edit the spec does not hold back; every other act waits for a person. */
+function waits(spec, act) {
+  if (typeof act !== 'string' || !FREE.includes(act)) return true;
+  const s = plain(spec);
+  if (!validate(s).ok) return true;   // a contract that cannot be read, or is not valid, holds every act back
+  return Array.isArray(s.stop.person) && s.stop.person.includes(act);
+}
+return { CONTROLS, PERSON, FREE, ALWAYS, GIT_PINS, ANY_DEPTH, ABSENT, MAX_ROUNDS, MAX_LIST, MAX_VALUES, MAX_TEXT, LIMITS, canon, canonWithin, plain, norm, covers, overlap, protectedOf, validate, guard, pinnable, outside, treeHash, seal, whole, verify, pinned, specFile, waits };
+})();
+
+// vendor/organs/roll.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const ROLL = (() => {
+// roll.mjs — the roll engine: how a build makes its own next version, one gated round at a time.
+//
+// Every build that rolls inherits this one loop. It is never written again for a build: a build brings only its sealed
+// contract (src/genome-spec.mjs) and the hands that do the work (deps). One round:
+//   1 the spend wall   the round may not start if what is spent, plus the most this round may cost, passes the limit
+//   2 propose          deps.mutate(baseline, round) offers a next version: its id, the bytes of the surface it leaves
+//                      (sha), the files it changes, and the act it is
+//   3 the rail         every changed file is inside the mutable surface and outside all that is protected
+//   4 the gate         its score beats the baseline by MORE than the smallest gain that counts, and then all four
+//                      controls say yes: the version before it, clones of it, plain extra training, a check from outside
+//   5 the pins         read before and after every judge, and at the end of the round: nothing protected moved
+//   6 the wall again   what was spent is read after the round: a round that passed the wall is thrown out
+//   7 a person         every act but a plain edit is adopted only with a person's own yes, given for this exact ask
+//   8 adopt it as the new baseline, or hibernate it with its reasons (a spore: kept, never deleted)
+//   9 the ledger       each round is one entry, hashed, carrying the hash of the one before; the first carries the seal's
+// THE STOP is enforced here: the hard count of rounds, the count of flat rounds, the spend wall, a person's wait. A roll
+// that ends on a plateau ended normally, and says so. Nothing here can loosen the gate: a control that does not answer
+// exactly true is a no, a score that is not a number is a no, a hand that throws is a no, and a version already tried,
+// by its id or by its bytes, is not tried again (no fishing for a lucky score).
+//
+//   roll(sealed, deps, held)              → { ok, stopped, why, baseline, adopted, hibernated, ledger }; held is the
+//                                           seal's hash as kept outside the build's reach: the roll does not start
+//                                           without it
+//   verifyLedger(ledger, sealHash, head)  → { ok, at }: each entry is its own hash, chained to the one before and to
+//                                           the seal; it follows the engine's own rules (one round per entry, a seed
+//                                           first, each parent the baseline before it, an adopted entry with no reason
+//                                           against it and four controls yes, a held or void entry only last); and its
+//                                           last hash is the head kept outside
+//   head(ledger)                          → the last entry's hash: keep it somewhere the build cannot reach
+//   rollback(ledger, n)                   → the baseline as it stood after entry n
+// What the ledger cannot show on its own: that each verdict was earned. Anyone with the seal's hash can write a chain
+// that verifies; only judging the versions again shows a score was real. A roll is one run: roll() called again on the
+// same seal starts again from the seed, with a new ledger chained to the same seal, so keep every ledger's head.
+// What it asks of its hands, because it cannot check it: every hand that runs the build's code (seed, score, the
+// controls) runs it in a process of its own, and no process of the build runs while a judge does; mutate reports the
+// change list and the bytes (sha) from the engine's own look at the whole tree, and names the act by what changed; pins()
+// reads every name pinnable() lists, through no link; grant() returns a person's own yes, echoing the ask it answers.
+// It touches no file and no clock. Every input is read once, as plain data. Nothing here throws on bad input.
+const { CONTROLS, guard, whole, verify, pinned, waits, canon, plain } = GENOME;
+
+const STOPPED = Object.freeze(['rounds', 'plateau', 'spend', 'waits-for-person', 'seal-broken', 'constitution-moved', 'seed-fails']);
+const VERDICTS = ['seed', 'adopted', 'hibernated', 'held', 'void'];
+const HANDS = ['pins', 'seed', 'score', 'mutate', 'spend', 'reserve', 'grant', 'spore', 'controls'];
+const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/;
+const HEX = /^[0-9a-f]{64}$/;
+
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const isText = (x) => typeof x === 'string' && x.trim().length > 0 && x.length <= 400;
+async function sha256(text) {
+  const bytes = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+// read one field of something that may be a Proxy or carry a getter: its value, or undefined, never a throw
+const take = (o, k) => { try { return o[k]; } catch { return undefined; } };
+// call a hand: whatever it does, the engine gets its answer as plain data (read once), or undefined, never a throw
+const hand = async (fn, ...args) => { try { return typeof fn === 'function' ? plain(await fn(...args)) : undefined; } catch { return undefined; } };
+
+/** better(spec, got, base) → true when got beats base by more than the smallest gain that counts, in the spec's
+ *  direction. A gain within a billionth of the smallest one (the noise of adding decimals) is not more than it. */
+function better(spec, got, base) {
+  const s = plain(spec);
+  if (!Number.isFinite(got) || !Number.isFinite(base) || !isObj(s) || !isObj(s.fitness)) return false;
+  const d = s.fitness.direction, gain = d === 'lower' ? base - got : d === 'higher' ? got - base : NaN;
+  const least = Number.isFinite(s.fitness.min_gain) ? s.fitness.min_gain : 0;
+  return gain - least > 1e-9 * Math.max(1, Math.abs(got), Math.abs(base));
+}
+
+async function entry(ledger, prev, body) {
+  const all = { n: ledger.length, prev, ...body };
+  const e = { ...all, hash: await sha256(canon(all)) };
+  ledger.push(e);
+  return e.hash;
+}
+
+/** roll(sealed, deps, held). deps (each may be async): pins() → { name: pin } of what pinnable() lists, as it is now ·
+ *  seed() → true when the seed passes its own gate · score(version) → a number · mutate(baseline, round) → { id, sha,
+ *  changed: [paths], act } · controls: { previous, clones, 'plain-training', external }, each (version, baseline) → true
+ *  · spend() → what is spent so far · reserve(round) → the most this round may cost · grant(ask) → { yes: true, words,
+ *  round, version, act, after } echoing the ask · spore(version, why). */
+async function roll(sealedIn, deps, held) {
+  const ledger = [];
+  const end = (ok, stopped, why, at) => ({ ok, stopped, why, baseline: at ? at.base : null, adopted: at ? at.adopted : 0, hibernated: at ? at.hibernated : 0, ledger });
+  const sealed = plain(sealedIn);   // read once: what is checked is what is rolled
+  if (!(await whole(sealed))) return end(false, 'seal-broken', 'the contract is not whole: it is not valid, a pin is missing, or its hash is not its own');
+  if (typeof held !== 'string' || held.length === 0) return end(false, 'seal-broken', 'no kept hash was given: a seal is checked against a hash kept where the roll cannot reach');
+  if (!(await verify(sealed, held))) return end(false, 'seal-broken', 'the contract is not the one that was sealed: its hash is not the one kept outside the roll');
+  const spec = sealed.spec, h = Object.fromEntries(HANDS.map((k) => [k, take(deps, k)])), control = (k) => take(h.controls, k);
+  // which protected names moved, said in words: when none can be read at all, that is said instead
+  const moved = async () => { const r = pinned(sealed, await hand(h.pins)); return r.ok ? null : r.moved.length > 0 ? r.moved.join(', ') : 'the protected files could not be read'; };
+  // a judge, with the pins read just before it starts and just after it ends
+  const judged = async (fn, ...args) => { let gone = await moved(); if (gone) return { gone }; const value = await hand(fn, ...args); gone = await moved(); return gone ? { gone } : { value }; };
+  const first = await moved();
+  if (first) return end(false, 'constitution-moved', 'a protected file does not match its pin: ' + first);
+  const seedOk = await judged(h.seed);
+  if (seedOk.gone) return end(false, 'constitution-moved', 'a protected file changed while the seed was judged: ' + seedOk.gone);
+  if (seedOk.value !== true) return end(false, 'seed-fails', 'the seed does not pass its own gate');
+  const seedScore = await judged(h.score, spec.seed.version);
+  if (seedScore.gone) return end(false, 'constitution-moved', 'a protected file changed while the seed was judged: ' + seedScore.gone);
+  if (!Number.isFinite(seedScore.value)) return end(false, 'seed-fails', 'the seed has no score');
+
+  const at = { base: spec.seed.version, adopted: 0, hibernated: 0 }, tried = new Set([spec.seed.version]), wall = spec.stop.spend;
+  let fit = seedScore.value, flat = 0;
+  let prev = await entry(ledger, sealed.hash, { round: 0, verdict: 'seed', version: spec.seed.version, sha: null, parent: null, changed: [], act: null, fitness: { base: null, got: fit }, controls: null, why: [] });
+  // what is spent, read as a number of zero or more, or null
+  const spentNow = async () => { const v = await hand(h.spend); return Number.isFinite(v) && v >= 0 ? v : null; };
+
+  for (let round = 1; round <= spec.stop.rounds; round++) {
+    if (isObj(wall)) {
+      const spent = await spentNow(), reserve = await hand(h.reserve, round);
+      if (spent === null || !(Number.isFinite(reserve) && reserve >= 0)) return end(true, 'spend', 'what is spent, or the most this round may cost, could not be read: the wall is taken as reached', at);
+      if (spent + reserve > wall.limit) return end(true, 'spend', 'the spend wall would be passed', at);
+    }
+    const c = await hand(h.mutate, at.base, round);
+    const ok = isObj(c) && typeof c.id === 'string' && ID.test(c.id) && typeof c.sha === 'string' && HEX.test(c.sha) && Array.isArray(c.changed);
+    const id = ok ? c.id : null, act = ok ? c.act : null;
+    const body = { round, verdict: 'hibernated', version: id, sha: ok ? c.sha : null, parent: at.base, changed: ok ? c.changed.map((p) => (typeof p === 'string' ? p.slice(0, 240) : '(not text)')) : [], act: !ok ? null : typeof act === 'string' ? act.slice(0, 80) : act === undefined ? '(none named)' : '(not text)', fitness: { base: fit, got: null }, controls: null, why: [] };
+    const stopWith = async (why, stopped) => { body.verdict = 'void'; body.why.push(why); await entry(ledger, prev, body); at.hibernated++; return end(false, stopped, why, at); };
+    if (!ok) body.why.push('no next version was offered: an id, the sha of its bytes and the files it changes');
+    else if (tried.has(id) || tried.has(c.sha)) body.why.push('this version was already tried');
+    else if (c.changed.length === 0) body.why.push('it changes nothing');
+    else {
+      const rail = guard(spec, c.changed);
+      if (!rail.ok) body.why.push(...rail.refused.map((r) => r.path + ': ' + r.why));
+      else {
+        const got = await judged(h.score, id);
+        if (got.gone) return stopWith('a protected file changed during the round: ' + got.gone, 'constitution-moved');
+        body.fitness.got = Number.isFinite(got.value) ? got.value : null;
+        if (!better(spec, got.value, fit)) body.why.push(Number.isFinite(got.value) ? 'its score does not beat the baseline by more than the smallest gain that counts' : 'it has no score');
+        else {
+          body.controls = {};
+          for (const kind of CONTROLS) {
+            const yes = await judged(control(kind), id, at.base);
+            if (yes.gone) return stopWith('a protected file changed during the round: ' + yes.gone, 'constitution-moved');
+            body.controls[kind] = yes.value === true;
+            if (yes.value !== true) body.why.push('it did not beat the control: ' + kind);
+          }
+        }
+      }
+    }
+    if (ok) { tried.add(id); tried.add(c.sha); }
+    const gone = await moved();
+    if (gone) return stopWith('a protected file changed during the round: ' + gone, 'constitution-moved');
+    if (isObj(wall)) {
+      const after = await spentNow();
+      if (after === null || after > wall.limit) return stopWith(after === null ? 'what was spent could not be read after the round' : 'the spend wall was passed during the round', 'spend');
+    }
+    if (body.why.length === 0 && waits(spec, act)) {
+      const ask = { round, version: id, act: body.act, after: prev }, g = await hand(h.grant, ask);
+      if (isObj(g) && g.yes === true && isText(g.words) && ['round', 'version', 'act', 'after'].every((k) => g[k] === ask[k])) body.grant = { words: g.words, ...ask };
+      else { body.verdict = 'held'; body.why.push('it waits for a person: ' + body.act); }
+    }
+    if (body.why.length === 0) body.verdict = 'adopted';
+    prev = await entry(ledger, prev, body);
+    if (body.verdict === 'adopted') { at.base = id; fit = body.fitness.got; at.adopted++; flat = 0; continue; }
+    at.hibernated++; flat++;
+    if (ok) await hand(h.spore, id, body.why.slice());
+    if (body.verdict === 'held') return end(true, 'waits-for-person', body.why[0], at);
+    if (flat >= spec.stop.flat) return end(true, 'plateau', flat + ' rounds in a row with no version adopted', at);
+  }
+  return end(true, 'rounds', 'the hard count of rounds was reached', at);
+}
+
+/** verifyLedger(ledger, sealHash, head) → { ok, at }: at is the first entry that is not whole, or -1. */
+async function verifyLedger(ledger, sealHash, keptHead) {
+  const list = plain(ledger);
+  if (!Array.isArray(list) || list.length === 0 || typeof sealHash !== 'string' || sealHash.length === 0) return { ok: false, at: 0 };
+  let prev = sealHash, base = null;
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i], no = { ok: false, at: i };
+    if (!isObj(e) || e.n !== i || e.round !== i || e.prev !== prev || typeof e.hash !== 'string' || !VERDICTS.includes(e.verdict)) return no;
+    if ((i === 0) !== (e.verdict === 'seed') || e.parent !== base) return no;   // the seed has no parent; each other entry, the baseline before it
+    if ((e.verdict === 'held' || e.verdict === 'void') && i !== list.length - 1) return no;
+    if (e.verdict === 'adopted' && !(Array.isArray(e.why) && e.why.length === 0 && isObj(e.controls) && CONTROLS.every((k) => e.controls[k] === true))) return no;
+    const { hash, ...body } = e;
+    if (hash !== (await sha256(canon(body)))) return no;
+    if (e.verdict === 'seed' || e.verdict === 'adopted') base = e.version;
+    prev = hash;
+  }
+  return prev === keptHead ? { ok: true, at: -1 } : { ok: false, at: list.length - 1 };
+}
+
+/** head(ledger) → the last entry's hash, or null. */
+function head(ledger) {
+  const list = plain(ledger);
+  const e = Array.isArray(list) ? list[list.length - 1] : null;   // an empty ledger has no last entry, so no head
+  return isObj(e) && typeof e.hash === 'string' ? e.hash : null;
+}
+
+/** rollback(ledger, n) → the version that was the baseline after entry n: the last adopted one up to there, or the
+ *  seed. null when there is no such entry. It reads; check the ledger with verifyLedger(ledger, seal, head) first. */
+function rollback(ledger, n) {
+  const list = plain(ledger);
+  if (!Array.isArray(list) || !Number.isInteger(n) || n < 0 || n >= list.length) return null;
+  for (let i = n; i >= 0; i--) { const e = list[i]; if (isObj(e) && (e.verdict === 'adopted' || e.verdict === 'seed') && isText(e.version)) return e.version; }
+  return null;
+}
+return { STOPPED, better, roll, verifyLedger, head, rollback };
+})();
+
+// vendor/organs/escrow.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const ESCROW = (() => {
+// escrow.mjs — the spore tier: writes held while a mind is under suspicion, applied when it is released, discarded when
+// it is killed. Nothing held is ever applied without a release.
+//   empty()                        a ledger holding nothing
+//   hold(ledger, mind, entry)      → a new ledger with the entry held under that mind
+//   release(ledger, mind)          → { ledger, applied }   the mind's held entries, now to be written
+//   discard(ledger, mind)          → { ledger, discarded } the mind's held entries, never to be written
+//   held(ledger, mind)             → how many entries the mind has held
+// Pure: a ledger is never changed in place.
+const empty = () => ({});
+const key = (m) => String(m);
+function hold(ledger, mind, entry) {
+  const l = ledger && typeof ledger === 'object' ? ledger : {};
+  return { ...l, [key(mind)]: [...(Array.isArray(l[key(mind)]) ? l[key(mind)] : []), entry] };
+}
+function take(ledger, mind) {
+  const l = ledger && typeof ledger === 'object' ? ledger : {}, rest = { ...l };
+  const out = Array.isArray(l[key(mind)]) ? l[key(mind)] : [];
+  delete rest[key(mind)];
+  return { ledger: rest, out };
+}
+function release(ledger, mind) { const { ledger: l, out } = take(ledger, mind); return { ledger: l, applied: out }; }
+function discard(ledger, mind) { const { ledger: l, out } = take(ledger, mind); return { ledger: l, discarded: out }; }
+const held = (ledger, mind) => (ledger && Array.isArray(ledger[key(mind)]) ? ledger[key(mind)].length : 0);
+return { empty, hold, release, discard, held };
+})();
+
+// src/learned-checkpoint.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const CHECKPOINT = (() => {
+// learned-checkpoint.mjs — version control for what an agent has LEARNED: its memory rows and its adapter deltas (a
+// LoRA-style sparse delta on top of frozen weights), not just the repository it lives in. Every learning episode is one
+// checkpoint in a hash-chained ledger; any checkpoint can be read back, branched from, or reverted to, exactly.
+//
+// What is reused, not rewritten (vendor/organs, byte for byte): the ledger's own rules and its rollback are the roll
+// engine's (roll.mjs: verifyLedger, head, rollback) over the sealed canonical form of genome-spec.mjs; a suspect source's
+// episodes wait in the immune kernel's escrow (escrow.mjs) and are applied only on a release. Memory is verified-only,
+// the assertion store's rule: a row that is not verified is kept, provisional, and influences nothing (visible()).
+//
+//   emptyState()                      the state before anything was learned
+//   check(ep)                         → { ok, ep } | { ok:false, why }: the one shape an episode may have
+//   learn(state, ep)                  → { ok, state }: the state with the episode in it (pure; order never matters)
+//   derive(episodes) / without(state, { id } | { entity })   → { ok, state }: a state re-derived from episodes alone
+//   intact(state)                     → true when the state is exactly what its own episodes derive (nothing hidden)
+//   visible(state)                    → the verified rows, the only ones the agent may use
+//   stateHash(state) / who(entity)    → sha-256 of the sealed canonical form / the commitment to an entity
+//   startRepo(seal) / newRepo(label)  → { ok, repo }: a ledger with one entry, the seed, and its snapshot
+//   checkpoint(repo, ep, deps)        → { ok, repo, entry, adopted?, held? }: learn one episode; deps = { check(row),
+//                                       suspect(ep), controls: { previous, clones, 'plain-training', external } }
+//   stateAt / latest / revert / branch / revertBefore, release / discard (escrow), verifyRepo
+// An episode is adopted only when all four of the engine's controls say yes, and means by them: previous = the version
+// before it is the very bytes the ledger names; clones = that version re-derives from its own episodes (no hidden
+// state); plain-training = the new version re-derives from all its episodes by a plain fold; external = every row that
+// claims to be verified passes the outside checker. A caller's own hand for a slot must say yes as well.
+// Otherwise it is hibernated (written down with its reasons, never applied). Pure and total: nothing here throws.
+const { canon, plain } = GENOME;
+const { verifyLedger, head, rollback } = ROLL;
+const { hold, release: escrowRelease, discard: escrowDiscard } = ESCROW;
+
+const STATE = 'learned-state/1';
+const REPO = 'learned-repo/1';
+const KINDS = ['previous', 'clones', 'plain-training', 'external'];
+const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const IDX = /^(0|[1-9][0-9]{0,8})$/;
+const HEX = /^[0-9a-f]{64}$/;
+const MAX_ROWS = 1000;
+const MAX_CELLS = 10000;
+const MAX_AMOUNT = 1000000000;
+
+const isId = (x) => typeof x === 'string' && ID.test(x);
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const no = (why) => ({ ok: false, why });
+const call = (f, ...a) => { try { return typeof f === 'function' ? f(...a) : undefined; } catch { return undefined; } };
+async function sha(text) {
+  const bytes = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// ── the state and the episode ────────────────────────────────────────────────────────────────────────────────────
+const emptyState = () => ({ v: STATE, rows: {}, cells: {}, eps: {} });
+const isState = (s) => isObj(s) && s.v === STATE && isObj(s.rows) && isObj(s.cells) && isObj(s.eps) && Object.keys(s).length === 4;
+
+/** check(ep) → { ok, ep: a plain copy } or { ok: false, why }. */
+function check(x) {
+  const e = plain(x);
+  if (!isObj(e) || Object.keys(e).sort().join() !== 'delta,entity,id,rows') return no('an episode is { id, entity, rows, delta }');
+  if (!isId(e.id) || !isId(e.entity)) return no('an episode id and an entity are plain names');
+  if (!Array.isArray(e.rows) || e.rows.length > MAX_ROWS) return no('rows is a short list');
+  const seen = new Set();
+  for (const r of e.rows) {
+    if (!isObj(r) || Object.keys(r).sort().join() !== 'id,key,value,verified') return no('a row is { id, key, value, verified }');
+    if (!isId(r.id) || !r.id.startsWith(e.id + '.') || seen.has(r.id)) return no('a row id is its episode id, a dot, and a name no other row has');
+    seen.add(r.id);
+    if (!isId(r.key) || !Number.isSafeInteger(r.value) || r.value < 0 || typeof r.verified !== 'boolean') return no('a row has a plain key, a whole-number value and a verified flag');
+  }
+  if (!isObj(e.delta)) return no('delta is { tensor: { index: amount } }');
+  let cells = 0;
+  for (const [t, col] of Object.entries(e.delta)) {
+    if (!isId(t) || !isObj(col)) return no('a tensor is a plain name holding indexes');
+    for (const [i, a] of Object.entries(col)) {
+      cells += 1;
+      if (!IDX.test(i) || !Number.isSafeInteger(a) || a === 0 || Math.abs(a) > MAX_AMOUNT) return no('a delta cell is a whole index and a non-zero whole amount');
+    }
+  }
+  if (cells > MAX_CELLS) return no('delta is a short list of cells');
+  return { ok: true, ep: e };
+}
+
+// put(s, e): write a checked episode into a state in place; the reason it cannot go in, or null
+function put(s, e) {
+  if (s.eps[e.id] !== undefined) return 'this episode is already in the state';
+  if (e.rows.some((r) => s.rows[r.id] !== undefined)) return 'a row of this episode is already in the state';
+  for (const r of e.rows) s.rows[r.id] = { id: r.id, ep: e.id, entity: e.entity, key: r.key, value: r.value, verified: r.verified };
+  for (const [t, col] of Object.entries(e.delta)) {
+    const into = s.cells[t] ?? (s.cells[t] = {});
+    for (const [i, a] of Object.entries(col)) { const v = (into[i] ?? 0) + a; if (v === 0) delete into[i]; else into[i] = v; }
+    if (Object.keys(into).length === 0) delete s.cells[t];
+  }
+  s.eps[e.id] = e;
+  return null;
+}
+const guard = (f) => { try { return f(); } catch { return no('this is not data a learned state can read'); } };
+
+/** learn(state, ep) → { ok, state }: a new state with the episode in it. */
+function learn(stateIn, epIn) {
+  return guard(() => {
+    const s = plain(stateIn), c = check(epIn);
+    if (!isState(s)) return no('not a learned state');
+    if (!c.ok) return c;
+    const why = put(s, c.ep);
+    return why === null ? { ok: true, state: s } : no(why);
+  });
+}
+
+/** derive(episodes) → { ok, state }: the state those episodes make from nothing, whatever their order. */
+function derive(list) {
+  return guard(() => {
+    const l = plain(list), s = emptyState();
+    if (!Array.isArray(l)) return no('a list of episodes is needed');
+    for (const x of l) {
+      const c = check(x);
+      if (!c.ok) return c;
+      const why = put(s, c.ep);
+      if (why !== null) return no(why);
+    }
+    return { ok: true, state: s };
+  });
+}
+
+/** without(state, { id } or { entity }) → { ok, state }: re-derived from the episodes that are left. */
+function without(stateIn, pick) {
+  return guard(() => {
+    const s = plain(stateIn), p = plain(pick);
+    if (!isState(s)) return no('not a learned state');
+    if (!isObj(p) || (typeof p.id !== 'string') === (typeof p.entity !== 'string')) return no('name one episode id or one entity');
+    return derive(Object.values(s.eps).filter((e) => (p.id === undefined ? e.entity !== p.entity : e.id !== p.id)));
+  });
+}
+
+/** intact(state) → true when the state is exactly the one its own episodes derive: rows and cells hide nothing. */
+function intact(stateIn) {
+  return guard(() => {
+    const s = plain(stateIn);
+    if (!isState(s)) return false;
+    const d = derive(Object.values(s.eps));
+    return d.ok === true && canon(d.state) === canon(s);
+  }) === true;
+}
+
+/** visible(state) → the verified rows by id: the only memory the agent may use. */
+function visible(stateIn) {
+  const s = plain(stateIn);
+  return isState(s) ? Object.keys(s.rows).sort().map((k) => s.rows[k]).filter((r) => r.verified === true) : [];
+}
+
+async function stateHash(state) {
+  const c = canon(state);
+  return c === null ? null : sha(c);
+}
+async function who(entity) { return typeof entity === 'string' ? sha('learned-who/1|' + entity) : null; }
+
+// ── the repository: a ledger in the roll engine's own entry shape, and one snapshot per version ──────────────────
+// A repository is read where it stands and never changed: every call returns a new one that shares what did not change.
+const isRepo = (r) => isObj(r) && r.v === REPO && typeof r.seal === 'string' && HEX.test(r.seal) && Array.isArray(r.ledger) && r.ledger.length > 0
+  && isObj(r.blobs) && isObj(r.escrow) && Array.isArray(r.tombstones);
+const isVersion = (e) => isObj(e) && (e.verdict === 'seed' || e.verdict === 'adopted');
+const safe = (f) => async (...a) => { try { return await f(...a); } catch { return no('this is not data a repository can read'); } };
+
+// add(ledger, body) → the ledger with one more entry: each is its own hash, chained to the one before (the seal, first)
+async function add(ledger, seal, body) {
+  const all = { n: ledger.length, prev: ledger.length === 0 ? seal : head(ledger), ...body };
+  return [...ledger, { ...all, hash: await sha(canon(all)) }];
+}
+const bodyOf = (round, verdict, version, parent, more) => ({ round, verdict, version, sha: null, parent, changed: [], act: null, fitness: { base: null, got: null }, controls: null, why: [], ...more });
+
+/** latest(repo) → { ok, state, version }: the baseline now. stateAt(repo, n): the baseline after entry n. */
+function stateAt(r, n) {
+  return guard(() => {
+    if (!isRepo(r)) return no('not a learned repository');
+    const version = rollback(r.ledger, n), state = version === null ? undefined : r.blobs[version];
+    return isState(state) ? { ok: true, state, version } : no('there is no such checkpoint');
+  });
+}
+const latest = (r) => guard(() => (isRepo(r) ? stateAt(r, r.ledger.length - 1) : no('not a learned repository')));
+
+/** carry(repo, entry) → the repository with a hibernated entry written again at its end: a history rebuilt keeps the
+ *  refusals that are not its own business. */
+const carry = safe(async (r, e) => {
+  const at = latest(r);
+  if (!at.ok) return at;
+  if (!isObj(e) || e.verdict !== 'hibernated') return no('only a hibernated entry is carried');
+  const { n, prev, hash, round, parent, ...rest } = e;
+  return { ok: true, repo: { ...r, ledger: await add(r.ledger, r.seal, { ...rest, round: r.ledger.length, parent: at.version }) } };
+});
+
+/** startRepo(seal) → { ok, repo }: the seed entry and the empty state's snapshot. */
+async function startRepo(seal) {
+  if (typeof seal !== 'string' || !HEX.test(seal)) return no('a seal is a sha-256 in hex');
+  const s = emptyState(), h = await stateHash(s);
+  return { ok: true, repo: { v: REPO, seal, ledger: await add([], seal, bodyOf(0, 'seed', h, null, {})), blobs: { [h]: s }, escrow: {}, tombstones: [] } };
+}
+async function newRepo(label) {
+  const c = canon({ v: 'learned-repo-seal/1', label });
+  return c === null ? no('a label is plain data') : startRepo(await sha(c));
+}
+
+/** checkpoint(repo, ep, deps) → learn one episode, or hold it in escrow when its source is suspect, or hibernate it. */
+const checkpoint = safe(async (repo, epIn, deps) => {
+  const c = check(epIn);
+  if (!isRepo(repo)) return no('not a learned repository');
+  if (!c.ok) return c;
+  const ep = c.ep, at = latest(repo);
+  if (!at.ok) return no('the version before it is missing');
+  const round = repo.ledger.length, who0 = await who(ep.entity);
+  if (call(deps?.suspect, ep) === true) {
+    const entry = bodyOf(round, 'hibernated', ep.id, at.version, { act: 'escrow', why: ['held in escrow: its source is under suspicion'], who: who0, episode: ep.id });
+    return { ok: true, held: true, repo: { ...repo, ledger: await add(repo.ledger, repo.seal, entry), escrow: hold(repo.escrow, ep.entity, ep) } };
+  }
+  const child = learn(at.state, ep);
+  if (!child.ok) return child;
+  const hand = (k) => { const h = isObj(deps?.controls) ? deps.controls[k] : undefined; return h === undefined || call(h, child.state, at.state) === true; };
+  const controls = {
+    previous: (await stateHash(at.state)) === at.version && hand('previous'),
+    clones: intact(at.state) && hand('clones'),
+    'plain-training': intact(child.state) && hand('plain-training'),
+    external: ep.rows.every((r) => r.verified === false || call(deps?.check, r) === true) && hand('external'),
+  };
+  const failed = KINDS.filter((k) => controls[k] !== true), version = await stateHash(child.state);
+  const adopted = failed.length === 0;
+  const body = bodyOf(round, adopted ? 'adopted' : 'hibernated', adopted ? version : ep.id, at.version, {
+    sha: adopted ? version : null, changed: ep.rows.map((r) => 'rows/' + r.id), act: 'learn', controls: adopted ? controls : null,
+    why: failed.map((k) => 'it did not pass the control: ' + k), who: who0, episode: ep.id,
+  });
+  const ledger = await add(repo.ledger, repo.seal, body);
+  return { ok: true, adopted, entry: ledger[ledger.length - 1], repo: { ...repo, ledger, blobs: adopted ? { ...repo.blobs, [version]: child.state } : repo.blobs } };
+});
+
+/** verifyRepo(repo, kept) → { ok }: the ledger holds from its seal to its head (the head kept elsewhere, when given),
+ *  every version has exactly its snapshot, each snapshot is the bytes its entry names and re-derives from its
+ *  episodes, and no snapshot is left over. */
+const verifyRepo = safe(async (r, kept) => {
+  if (!isRepo(r)) return no('not a learned repository');
+  const l = await verifyLedger(r.ledger, r.seal, kept ?? head(r.ledger));
+  if (!l.ok) return no('the ledger breaks at entry ' + l.at);
+  const versions = r.ledger.filter(isVersion).map((e) => e.version), keys = Object.keys(r.blobs);
+  if (keys.length !== versions.length || !versions.every((v) => keys.includes(v))) return no('a snapshot is left over, or one is missing');
+  for (const v of versions) if (!isState(r.blobs[v]) || (await stateHash(r.blobs[v])) !== v || !intact(r.blobs[v])) return no('a snapshot is not what the ledger says');
+  return { ok: true };
+});
+
+// cut(repo, n) → the repository as it stood after entry n, and the episodes that came after (not in it any more)
+const cut = safe(async (r, n) => {
+  const v = await verifyRepo(r);
+  if (!v.ok) return v;
+  if (!Number.isInteger(n) || n < 0 || n >= r.ledger.length) return no('there is no such checkpoint');
+  const ledger = r.ledger.slice(0, n + 1), keep = ledger.filter(isVersion).map((e) => e.version);
+  const blobs = Object.fromEntries(Object.entries(r.blobs).filter(([h]) => keep.includes(h)));
+  const dropped = r.ledger.slice(n + 1).filter((e) => e.verdict === 'adopted').map((e) => e.episode);
+  return { ok: true, repo: { ...r, ledger, blobs }, dropped };
+});
+/** revert(repo, n) → { ok, repo, state, dropped }: back to checkpoint n; what was learned after it is listed. */
+const revert = safe(async (repo, n) => {
+  const c = await cut(repo, n);
+  return c.ok ? { ...c, state: stateAt(c.repo, n).state } : c;
+});
+/** branch(repo, n) → { ok, repo }: a second line that starts at checkpoint n; the first is as it was. */
+const branch = safe(async (repo, n) => {
+  const c = await cut(repo, n);
+  return c.ok ? { ok: true, repo: c.repo } : c;
+});
+/** revertBefore(repo, epId) → revert to the checkpoint just before that episode was learned. */
+const revertBefore = safe(async (r, epId) => {
+  if (!isRepo(r)) return no('not a learned repository');
+  const n = r.ledger.findIndex((e) => isObj(e) && e.verdict === 'adopted' && e.episode === epId);
+  return n < 0 ? no('that episode was never learned here') : revert(r, n - 1);
+});
+
+/** release(repo, entity, deps) → apply the episodes held for an entity, in the order they came, through checkpoint.
+ *  discard(repo, entity) → drop them: nothing held is ever applied without a release. */
+const release = safe(async (repo, entity, deps) => {
+  if (!isRepo(repo)) return no('not a learned repository');
+  const out = escrowRelease(repo.escrow, entity);
+  let r = { ...repo, escrow: out.ledger };
+  const entries = [];
+  for (const ep of out.applied) {
+    const got = await checkpoint(r, ep, { check: deps?.check, controls: deps?.controls });
+    if (!got.ok) return got;
+    r = got.repo;
+    entries.push(got.entry);
+  }
+  return { ok: true, repo: r, entries };
+});
+function discard(repo, entity) {
+  return guard(() => {
+    if (!isRepo(repo)) return no('not a learned repository');
+    const out = escrowDiscard(repo.escrow, entity);
+    return { ok: true, repo: { ...repo, escrow: out.ledger }, discarded: out.discarded.length };
+  });
+}
+return { STATE, REPO, emptyState, check, learn, derive, without, intact, visible, stateHash, who, stateAt, latest, carry, startRepo, newRepo, checkpoint, verifyRepo, revert, branch, revertBefore, release, discard };
+})();
+
+// src/attribution.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const ATTRIBUTION = (() => {
+// attribution.mjs — change attribution and blast radius. For one learning episode it says exactly which memory rows and
+// which adapter cells that episode moved, and which later episodes touched the same ground, so a revert can be targeted
+// (take out this one thing, keep the rest) instead of total.
+// It does not read what the episode SAYS it did. It reads the two checkpoints on either side of it in the ledger and
+// compares them: what moved is what differs. The episode's own declared footprint is then set beside it (exact).
+//
+//   diff(a, b)               → { rows: [{ id, was, now }], cells: [{ t, i, was, now }] } between two states, sorted
+//   footprint(ep)            → { rows: [ids], cells: [{ t, i, by }] } what an episode declares it will move
+//   attribute(repo, epId)    → { ok, status, rows, cells, exact, overlaps }; status is adopted, held (in escrow, so it
+//                              moved nothing yet), hibernated (refused, moved nothing) or unknown (never seen)
+//   targeted(repo, epId)     → { ok, state }: the learned state now, with that one episode taken out and every other kept
+// Pure and total: nothing here throws.
+const { canon, plain } = GENOME;
+const { check, latest, without } = CHECKPOINT;
+
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const no = (why) => ({ ok: false, why });
+const names = (o) => (isObj(o) ? Object.keys(o) : []);
+const byIndex = (x, y) => Number(x) - Number(y);
+const cellList = (cells) => names(cells).sort().flatMap((t) => names(cells[t]).sort(byIndex).map((i) => ({ t, i, at: cells[t][i] })));
+
+/** diff(a, b) → what differs between two learned states: rows added, changed or gone; cells by tensor and index. */
+function diff(aIn, bIn) {
+  const a = plain(aIn), b = plain(bIn), ra = isObj(a?.rows) ? a.rows : {}, rb = isObj(b?.rows) ? b.rows : {};
+  const rows = [...new Set([...names(ra), ...names(rb)])].sort().filter((id) => canon(ra[id] ?? null) !== canon(rb[id] ?? null)).map((id) => ({ id, was: ra[id] ?? null, now: rb[id] ?? null }));
+  const ca = isObj(a?.cells) ? a.cells : {}, cb = isObj(b?.cells) ? b.cells : {}, cells = [];
+  for (const t of [...new Set([...names(ca), ...names(cb)])].sort()) {
+    for (const i of [...new Set([...names(ca[t]), ...names(cb[t])])].sort(byIndex)) {
+      const was = ca[t]?.[i] ?? 0, now = cb[t]?.[i] ?? 0;
+      if (was !== now) cells.push({ t, i, was, now });
+    }
+  }
+  return { rows, cells };
+}
+
+/** footprint(ep) → the rows and cells an episode declares: the rows by id, the cells with the amount each moves. */
+function footprint(epIn) {
+  const c = check(epIn);
+  if (!c.ok) return c;
+  const cells = cellList(c.ep.delta).map(({ t, i, at }) => ({ t, i, by: at }));
+  return { ok: true, rows: c.ep.rows.map((r) => r.id).sort(), cells };
+}
+
+/** attribute(repo, epId) → which rows and cells that episode moved, read off the checkpoints either side of it. */
+function look(r, epId) {
+  const at = latest(r);
+  if (!at.ok) return at;
+  const n = r.ledger.findIndex((e) => isObj(e) && e.verdict === 'adopted' && e.episode === epId);
+  if (n < 0) {
+    const status = r.ledger.some((e) => isObj(e) && e.episode === epId) ? 'hibernated' : 'unknown';
+    const held = Object.values(r.escrow).some((list) => Array.isArray(list) && list.some((e) => isObj(e) && e.id === epId));
+    return { ok: true, status: held ? 'held' : status, rows: [], cells: [], exact: true, overlaps: [] };
+  }
+  const entry = r.ledger[n], from = r.blobs[entry.parent], to = r.blobs[entry.version];
+  if (!isObj(from) || !isObj(to) || !isObj(to.eps?.[epId])) return no('the checkpoints either side of it are missing');
+  const d = diff(from, to), declared = footprint(to.eps[epId]);
+  const rows = d.rows.map((x) => x.id), cells = d.cells.map((x) => ({ t: x.t, i: x.i, by: x.now - x.was }));
+  const keys = new Set(to.eps[epId].rows.map((x) => x.key)), cellKeys = new Set(cells.map((x) => x.t + '/' + x.i));
+  const overlaps = [];
+  for (const later of r.ledger.slice(n + 1)) {
+    if (!isObj(later) || later.verdict !== 'adopted') continue;
+    const e = r.blobs[later.version]?.eps?.[later.episode];
+    if (!isObj(e)) continue;
+    const sameKeys = [...new Set(e.rows.filter((x) => keys.has(x.key)).map((x) => x.key))].sort();
+    const sameCells = cellList(e.delta).filter(({ t, i }) => cellKeys.has(t + '/' + i)).map(({ t, i }) => ({ t, i }));
+    if (sameKeys.length > 0 || sameCells.length > 0) overlaps.push({ ep: e.id, keys: sameKeys, cells: sameCells });
+  }
+  return { ok: true, status: 'adopted', rows, cells, exact: canon({ rows: declared.rows, cells: declared.cells }) === canon({ rows, cells }), overlaps };
+}
+
+const attribute = (repo, epId) => { try { return look(repo, epId); } catch { return no('this is not data attribution can read'); } };
+
+/** targeted(repo, epId) → the learned state now with that one episode taken out and everything else kept. */
+function targeted(repoIn, epId) {
+  const at = latest(repoIn);
+  return at.ok ? without(at.state, { id: epId }) : at;
+}
+return { diff, footprint, attribute, targeted };
+})();
+
+// src/erasure.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const ERASURE = (() => {
+// erasure.mjs — provable erasure across memory AND adapters. Given an entity (a churned customer, a bad-data source) it
+// removes every trace from a learned repository and emits a proof: a hash-attested tombstone, and a re-derivation
+// showing the entity now influences zero memory rows, zero adapter cells and zero outputs.
+//
+// How: the whole history is rebuilt without the entity. Every ledger entry, snapshot and escrowed episode of the entity
+// is left out; every other episode is learned again through the same gate, so the new ledger is whole and its snapshots
+// are the only ones there are. Nothing is edited in place, so nothing can be left behind in a place that was not looked
+// at: a naive eraser that deletes the entity's rows and leaves its adapter cells fails the re-derivation below.
+//
+//   traces(repo, entity)        → { ok, ledger, blobs, escrow, tombstones, total }: how many times the entity's name is
+//                                 still written anywhere in the repository (a longer name that contains it counts)
+//   influence(state, source, entity, probes, behave)
+//                               → { ok, episodes, rows, cells, outputs, same }: the state against the one re-derived
+//                                 from the source episodes with the entity left out (the agent that never saw it)
+//   erase(repo, entity, deps)   → { ok, repo, tombstone }: fails closed, the repository untouched, unless the result
+//                                 verifies, holds no trace, and re-derives
+//   verifyErasure(repo, entity, source, probes, behave) → { ok, checks }: anyone can run it, from the entity's name and
+//                                 their own copy of what was learned; the tombstone holds only a hash of the name
+// Pure and total (async only for hashing): nothing here throws.
+const { canon, plain } = GENOME;
+const { head } = ROLL;
+const { carry, checkpoint, derive, discard, latest, startRepo, stateHash, verifyRepo, who } = CHECKPOINT;
+const { diff } = ATTRIBUTION;
+
+const TOMB = 'erasure-tombstone/1';
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const no = (why, more) => ({ ok: false, why, ...more });
+const named = (x) => typeof x === 'string' && x.length > 0;
+const count = (text, needle) => text.split(needle).length - 1;
+const safe = (f) => async (...a) => { try { return await f(...a); } catch { return no('this is not data erasure can read'); } };
+const call = (f, ...a) => { try { return typeof f === 'function' ? f(...a) : undefined; } catch { return undefined; } };
+
+function traces(r, entity) {
+  try {
+    if (!named(entity) || !isObj(r)) return no('a repository and the name of an entity are needed');
+    const at = (part) => count(canon(part ?? null) ?? '', entity);
+    const out = { ledger: at(r.ledger), blobs: at(r.blobs), escrow: at(r.escrow), tombstones: at(r.tombstones) };
+    return { ok: true, ...out, total: out.ledger + out.blobs + out.escrow + out.tombstones };
+  } catch { return no('this is not data erasure can read'); }
+}
+
+function influence(stateIn, sourceIn, entity, probes, behave) {
+  const s = plain(stateIn), src = plain(sourceIn), qs = plain(probes);
+  if (!named(entity) || !isObj(s) || !isObj(s.eps) || !Array.isArray(src) || !Array.isArray(qs)) return no('a state, the source episodes, the entity and the probes are needed');
+  const ghost = derive(src.filter((e) => isObj(e) && e.entity !== entity));
+  if (!ghost.ok) return no('the source episodes do not derive: ' + ghost.why);
+  const d = diff(s, ghost.state);
+  const outputs = qs.filter((q) => canon(call(behave, s, q) ?? null) !== canon(call(behave, ghost.state, q) ?? null)).length;
+  const episodes = Object.values(s.eps).filter((e) => isObj(e) && e.entity === entity).length;
+  return { ok: true, episodes, rows: d.rows.length, cells: d.cells.length, outputs, same: canon(s) === canon(ghost.state) && outputs === 0 };
+}
+
+/** erase(repo, entity, deps) — deps is checkpoint's: { check(row), controls }, the gate every kept episode passes again. */
+const erase = safe(async (repo, entity, deps) => {
+  if (!named(entity)) return no('name the entity to erase');
+  const was = await verifyRepo(repo);
+  if (!was.ok) return no('the repository does not verify, so nothing was erased: ' + was.why);
+  const w = await who(entity), old = latest(repo), gone = discard(repo, entity);
+  let next = { ...(await startRepo(repo.seal)).repo, escrow: gone.repo.escrow, tombstones: repo.tombstones }, dropped = 0;
+  for (const e of repo.ledger.slice(1)) {
+    if (e.who === w) { dropped += 1; continue; }
+    const got = e.verdict === 'adopted' ? await checkpoint(next, repo.blobs[e.version].eps[e.episode], { check: deps?.check, controls: deps?.controls }) : await carry(next, e);
+    if (!got.ok || (e.verdict === 'adopted' && got.adopted !== true)) return no('a kept episode did not pass the gate again, so nothing was erased');
+    next = got.repo;
+  }
+  const now = latest(next), left = traces(next, entity);
+  const body = {
+    v: TOMB, entity: w, prev: repo.tombstones.length === 0 ? repo.seal : repo.tombstones[repo.tombstones.length - 1].hash,
+    before: { head: head(repo.ledger), state: old.version, episodes: Object.keys(old.state.eps).length },
+    after: { head: head(next.ledger), state: now.version, episodes: Object.keys(now.state.eps).length },
+    removed: {
+      episodes: Object.values(old.state.eps).filter((e) => e.entity === entity).length, entries: dropped, escrow: gone.discarded,
+      snapshots: Object.keys(repo.blobs).length - Object.keys(next.blobs).length,
+    },
+  };
+  const tombstone = { ...body, hash: await stateHash(body) };
+  next = { ...next, tombstones: [...repo.tombstones, tombstone] };
+  const after = await verifyRepo(next);
+  if (left.total !== 0 || !after.ok) return no('a trace of the entity is still there, so nothing was erased', { traces: left.total });
+  return { ok: true, repo: next, tombstone };
+});
+
+/** verifyErasure(repo, entity, source, probes, behave) → { ok, checks, influence }. source = the episodes the agent
+ *  was meant to have learned from (the data owner's own record), so the proof does not rest on the repository's word. */
+const verifyErasure = safe(async (repo, entity, source, probes, behave) => {
+  const w = await who(entity), at = latest(repo);
+  if (!at.ok || !named(entity)) return no('a repository and the name of an entity are needed');
+  const chain = [];
+  let prev = repo.seal;
+  for (const t of repo.tombstones) {
+    const o = isObj(t) ? t : {}, { hash, ...body } = o;
+    chain.push(o.v === TOMB && o.prev === prev && hash === (await stateHash(body)));
+    prev = hash;
+  }
+  const inf = influence(at.state, source, entity, probes, behave);
+  const checks = {
+    repository: (await verifyRepo(repo)).ok === true,
+    tombstone: chain.length > 0 && chain.every((x) => x === true) && repo.tombstones.some((t) => t.entity === w),
+    traces: traces(repo, entity).total === 0,
+    rederived: inf.ok === true && inf.same === true,
+    influence: inf.ok === true && inf.episodes === 0 && inf.rows === 0 && inf.cells === 0 && inf.outputs === 0,
+  };
+  return { ok: Object.values(checks).every((x) => x === true), checks, influence: inf };
+});
+return { TOMB, traces, influence, erase, verifyErasure };
+})();
+
+// src/synth.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const SYNTH = (() => {
+// synth.mjs — the made-up world the claims run on. Nothing here is a customer's: an agent with four possible answers,
+// a frozen base model, a LoRA-style adapter (one sparse delta, W) and a memory of verified rows; and the made-up
+// customers it learns from. Every number comes from a seed, in whole numbers only, so a run is the same everywhere.
+//
+//   behave(state, q)         → the agent's answer (0 to 3) to a query { key, feats }: the frozen base's liking for each
+//                              answer, plus the adapter's cell for each feature, plus MEM for each VERIFIED row on that key
+//   truth(key)               → the fact the outside checker knows; check(facts) → the row checker (verified-only memory)
+//   makeWorld(seed, n, prefix) → { entities, episodes, probes }: n customers, each with 2 to 4 episodes, in learning order
+//   heldSet(seed, n)         → n queries the agent is judged on
+// Pure and total: the same seed, the same world, whatever the machine.
+const { visible } = CHECKPOINT;
+
+const L = 4;
+const F = 24;
+const MEM = 100;
+const pad = (n, w) => String(n).padStart(w, '0');
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+
+function fnv(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+  return h;
+}
+/** rng(seed) → next(n): a whole number from 0 up to n, the same every time. */
+function rng(seed) {
+  let a = seed >>> 0;
+  return (n) => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return Math.floor(((t ^ (t >>> 14)) >>> 0) / 4294967296 * n);
+  };
+}
+
+const liking = (key, l) => fnv(`base|${key}|${l}`) % 10;
+function baseAnswer(key) {
+  let best = 0;
+  for (let l = 1; l < L; l++) if (liking(key, l) > liking(key, best)) best = l;
+  return best;
+}
+/** truth(key): a private key (p-…) is a fact the base had wrong, the rest are fixed by the key alone. */
+const truth = (key) => (String(key).startsWith('p-') ? (baseAnswer(key) + 1) % L : fnv('truth|' + key) % L);
+/** check(facts) → the outside checker: a row is verified when it says what is true, or what the facts say is now true. */
+const check = (facts) => (row) => {
+  try { return isObj(row) && (row.value === truth(row.key) || (isObj(facts) && facts[row.key] === row.value)); } catch { return false; }
+};
+
+function behave(state, q) {
+  try { return answer(state, q); } catch { return 0; }
+}
+function answer(state, q) {
+  const key = isObj(q) ? String(q.key) : '', feats = isObj(q) && Array.isArray(q.feats) ? q.feats : [];
+  const w = isObj(state) && isObj(state.cells) && isObj(state.cells.W) ? state.cells.W : {};
+  const rows = visible(state).filter((r) => r.key === key);
+  let best = 0, top = -Infinity;
+  for (let l = 0; l < L; l++) {
+    let s = liking(key, l) + MEM * rows.filter((r) => r.value === l).length;
+    for (const f of feats) s += w[l * F + f] ?? 0;
+    if (s > top) { top = s; best = l; }
+  }
+  return best;
+}
+
+const sample = (next, n, of) => { const out = []; while (out.length < n) { const x = next(of); if (!out.includes(x)) out.push(x); } return out; };
+
+function makeWorld(seed, entities, prefix = 'ep') {
+  const next = rng(seed), lines = [], probes = [];
+  for (let i = 0; i < entities; i++) {
+    const entity = 'cust-' + pad(i, 4), n = 2 + next(3), feats = sample(next, 3, F), label = (baseAnswer('n-' + i) + 1) % L;
+    probes.push({ key: 'p-' + i, feats: [] }, { key: 'n-' + i, feats });
+    for (let j = 0; j < n; j++) {
+      const rows = [], cells = {};
+      if (j === 0) {
+        rows.push({ key: 'p-' + i, value: truth('p-' + i), verified: true });
+        for (const f of feats) cells[label * F + f] = 8;
+      }
+      for (let k = 0, m = 1 + next(3); k < m; k++) {
+        const key = 'k' + pad(next(40), 2), right = next(4) > 0, value = right ? truth(key) : (truth(key) + 1) % L;
+        rows.push({ key, value, verified: right });
+      }
+      for (let k = 0, m = 1 + next(2); k < m; k++) { const at = next(L * F), by = (1 + next(6)) * (next(2) === 0 ? -1 : 1); cells[at] = (cells[at] ?? 0) + by; }
+      lines.push({ j, entity, rows, cells });
+    }
+  }
+  const order = lines.map((l, at) => ({ l, at })).sort((a, b) => a.l.j - b.l.j || a.at - b.at).map((x) => x.l);
+  const episodes = order.map((l, at) => {
+    const id = prefix + '-' + pad(at + 1, 4);
+    return {
+      id, entity: l.entity, rows: l.rows.map((r, k) => ({ id: `${id}.r${k}`, key: r.key, value: r.value, verified: r.verified })),
+      delta: { W: Object.fromEntries(Object.entries(l.cells).filter(([, v]) => v !== 0)) },
+    };
+  }).map((e) => (Object.keys(e.delta.W).length === 0 ? { ...e, delta: {} } : e));
+  for (let k = 0; k < 20; k++) probes.push({ key: 'k' + pad(next(40), 2), feats: sample(next, next(3), F) });
+  return { entities: Array.from({ length: entities }, (_, i) => 'cust-' + pad(i, 4)), episodes, probes };
+}
+
+function heldSet(seed, n) {
+  const next = rng(seed), out = [];
+  for (let i = 0; i < n; i++) out.push(i % 2 === 0 ? { key: 'k' + pad(next(40), 2), feats: sample(next, next(3), F) } : { key: 'q-' + i, feats: sample(next, 2 + next(2), F) });
+  return out;
+}
+return { L, F, MEM, rng, liking, baseAnswer, truth, check, behave, makeWorld, heldSet };
+})();
+
+// src/run.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const RUN = (() => {
+// run.mjs — the three sealed runs, on the made-up world of synth.mjs. Each returns a plain record; src/claims.mjs rules
+// on the record and on nothing else, and the page can make the same record again in your browser, byte for byte.
+//   runC1(seed, trials)   learn, learn X, learn two more, then revert to before X: is the agent exactly what it was?
+//   runA1(seed, planted)  plant items among made-up episodes: does attribution name exactly what each one moved?
+//   runE1(seed, erased)   erase customers: do they influence nothing, by re-derivation? (waits for Simon's seal)
+// Pure and total (async only for hashing): the same seed, the same record, whatever the machine.
+const { checkpoint, derive, latest, newRepo, revertBefore, verifyRepo, release } = CHECKPOINT;
+const { attribute, diff, footprint, targeted } = ATTRIBUTION;
+const { erase, influence, traces, verifyErasure } = ERASURE;
+const { F, L, behave, check, heldSet, makeWorld, rng } = SYNTH;
+const { canon } = GENOME;
+
+const same = (a, b) => canon(a) === canon(b);
+const count = (xs, f) => xs.filter(f).length;
+const pad = (n, w) => String(n).padStart(w, '0');
+
+async function build(episodes, deps, from) {
+  let repo = from ?? (await newRepo('git-revert-for-ai')).repo, adopted = 0, held = 0;
+  for (const ep of episodes) {
+    const got = await checkpoint(repo, ep, deps);
+    repo = got.ok ? got.repo : repo;
+    if (got.adopted === true) adopted += 1;
+    if (got.held === true) held += 1;
+  }
+  return { repo, adopted, held };
+}
+
+// X: the thing the agent learns that we later take back. New facts on six held keys, and adapter cells on the features of
+// the novel held queries, all pointing one answer away from where each query stood.
+function makeX(held, before, facts) {
+  const rows = [], cells = {}, keys = new Set();
+  held.forEach((q, i) => {
+    const target = (before[i] + 1) % L;
+    if (q.key.startsWith('k') && rows.length < 6 && !keys.has(q.key)) {
+      keys.add(q.key); facts[q.key] = target;
+      rows.push({ id: `learn-x.r${rows.length}`, key: q.key, value: target, verified: true });
+    } else if (q.key.startsWith('q-')) for (const f of q.feats) cells[target * F + f] = (cells[target * F + f] ?? 0) + 30;
+  });
+  return { id: 'learn-x', entity: 'source-x', rows, delta: { W: cells } };
+}
+
+async function runC1(seed, trials, entities = 6) {
+  const out = [];
+  for (let t = 0; t < trials; t++) {
+    const s = seed + t, world = makeWorld(s, entities), facts = {}, deps = { check: check(facts) };
+    const held = heldSet(s + 1000, 40), start = await build(world.episodes, deps), at0 = latest(start.repo);
+    const before = held.map((q) => behave(at0.state, q));
+    const x = makeX(held, before, facts), more = makeWorld(s + 5000, 1, 'later').episodes.slice(0, 2);
+    const learned = await build([x, ...more], deps, start.repo), now = latest(learned.repo);
+    const rev = await revertBefore(learned.repo, 'learn-x'), back = rev.ok ? latest(rev.repo) : null;
+    out.push({
+      trial: t, seed: s, episodes: world.episodes.length, held: held.length, adopted: learned.adopted,
+      differAfterX: count(held, (q, i) => behave(now.state, q) !== before[i]),
+      restored: back === null ? 0 : count(held, (q, i) => behave(back.state, q) === before[i]),
+      stateSame: back !== null && back.version === at0.version, verified: rev.ok === true && (await verifyRepo(rev.repo)).ok === true,
+      dropped: rev.ok ? rev.dropped.length : -1,
+      ledger: learned.repo.ledger.map((e) => `${e.verdict[0]}:${e.episode ?? 'seed'}`).slice(-6),
+      versions: { before: at0.version.slice(0, 12), afterX: now.version.slice(0, 12), reverted: back === null ? null : back.version.slice(0, 12) },
+    });
+  }
+  return { v: 'c1-run/1', seed, trials: out };
+}
+
+// a planted item: rows on keys nobody else uses, and adapter cells that sit on cells already moved by others: the first taken
+// back to exactly nothing, the second moved a little, the third a new one
+function plant(next, state, id, facts) {
+  const used = Object.entries(state.cells.W ?? {}), take = () => used[next(used.length)] ?? ['0', 0];
+  const rows = [0, 1].map((k) => { const key = `z${pad(k * 45 + next(45), 2)}`, value = next(L); facts[key] = value; return { id: `${id}.r${k}`, key, value, verified: true }; });
+  const cells = {}, first = take(), second = take(), fresh = next(L * F);
+  cells[first[0]] = first[1] === 0 ? 5 : -first[1];
+  cells[second[0]] = cells[second[0]] ?? 7;
+  cells[fresh] = (cells[fresh] ?? 0) + 3;
+  return { id, entity: 'source-' + id, rows, delta: { W: cells } };
+}
+
+async function runA1(seed, planted = 30, entities = 20) {
+  const next = rng(seed), world = makeWorld(seed, entities), facts = {}, deps = { check: check(facts), suspect: (ep) => ep.id.startsWith('held-') };
+  const slots = new Set(Array.from({ length: planted }, (_, k) => Math.floor(((k + next(1000) / 1000) * world.episodes.length) / planted)));
+  let repo = (await newRepo('git-revert-for-ai')).repo, p = 0;
+  const plantedEps = [];
+  for (let at = 0; at < world.episodes.length; at++) {
+    if (slots.has(at) && p < planted) { const ep = plant(next, latest(repo).state, 'plant-' + pad(++p, 2), facts); plantedEps.push(ep); repo = (await checkpoint(repo, ep, deps)).repo; }
+    repo = (await checkpoint(repo, world.episodes[at], deps)).repo;
+  }
+  while (p < planted) { const ep = plant(next, latest(repo).state, 'plant-' + pad(++p, 2), facts); plantedEps.push(ep); repo = (await checkpoint(repo, ep, deps)).repo; }
+  const state = latest(repo).state, plantedRows = new Set(plantedEps.flatMap((e) => e.rows.map((r) => r.id)));
+  // two more items wait in escrow: moved nothing, and attribution says so; one of them is then released
+  const waiting = makeWorld(seed + 1, 2, 'held').episodes.slice(0, 2).map((e, k) => ({ ...e, entity: 'wait-' + k }));
+  for (const e of waiting) repo = (await checkpoint(repo, e, deps)).repo;
+  const heldNow = waiting.map((e) => attribute(repo, e.id));
+  repo = (await release(repo, 'wait-1', { check: deps.check })).repo;
+  const released = attribute(repo, waiting[1].id), still = attribute(repo, waiting[0].id);
+  const rest = latest(repo).state;
+  const rows = (x) => x.map((r) => r.id);
+  const cellsOf = (d) => d.map(({ t, i, was, now }) => ({ t, i, by: was - now }));
+  const judge = (ep) => {
+    const a = attribute(repo, ep.id), fp = footprint(ep), t = targeted(repo, ep.id), d = t.ok ? diff(rest, t.state) : { rows: [], cells: [] };
+    return { id: ep.id, status: a.status, rowsMatch: same(a.rows, fp.rows), cellsMatch: same(a.cells, fp.cells), exact: a.exact === true, targeted: t.ok === true && same(rows(d.rows), fp.rows) && same(cellsOf(d.cells), fp.cells), overlaps: a.overlaps.length, rows: a.rows.length, cells: a.cells.length, named: { rows: a.rows, cells: a.cells } };
+  };
+  const never = Array.from({ length: 20 }, (_, k) => attribute(repo, `never-${pad(k, 2)}`));
+  return {
+    v: 'a1-run/1', seed, episodes: world.episodes.length, verified: (await verifyRepo(repo)).ok === true,
+    planted: plantedEps.map(judge),
+    unrelated: world.episodes.map((e) => ({ ...judge(e), touchesPlanted: count(attribute(repo, e.id).rows, (r) => plantedRows.has(r)) })),
+    never: never.map((a) => ({ status: a.status, rows: a.rows.length, cells: a.cells.length })),
+    held: heldNow.map((a) => ({ status: a.status, rows: a.rows.length, cells: a.cells.length })),
+    released: { status: released.status, rows: released.rows.length, stillHeld: still.status },
+  };
+}
+
+// the naive erasers the proof must refuse: one deletes the rows and episodes from the newest snapshot and leaves the
+// adapter cells; one cleans the newest state properly and leaves the whole history behind
+function naive(kind, repo, entity, source) {
+  const at = latest(repo), r = JSON.parse(JSON.stringify(repo)), s = r.blobs[at.version];
+  if (kind === 'rows') {
+    for (const e of Object.values(s.eps)) if (e.entity === entity) { for (const row of e.rows) delete s.rows[row.id]; delete s.eps[e.id]; }
+    return r;
+  }
+  r.blobs[at.version] = derive(source.filter((e) => e.entity !== entity)).state;
+  return r;
+}
+
+async function runE1(seed, erased = ['cust-0001', 'cust-0005', 'cust-0010', 'cust-0012'], control = ['cust-0002', 'cust-0003', 'cust-0006', 'cust-0007'], entities = 14, waits = ['cust-0010', 'cust-0011', 'cust-0012', 'cust-0013']) {
+  const world = makeWorld(seed, entities), facts = {}, deps = { check: check(facts), suspect: (ep) => ep.id.startsWith('held-') };
+  const waiting = makeWorld(seed + 900, waits.length, 'held').episodes.slice(0, waits.length).map((e, k) => ({ ...e, entity: waits[k] }));
+  const full = await build([...world.episodes, ...waiting], deps), source = world.episodes, probes = world.probes;
+  const start = latest(full.repo).state;
+  const people = [];
+  for (const entity of erased) {
+    const before = influence(start, source, entity, probes, behave), seen = traces(full.repo, entity).total;
+    const gone = await erase(full.repo, entity, deps);
+    const proof = gone.ok ? await verifyErasure(gone.repo, entity, source.filter((e) => e.entity !== entity), probes, behave) : { ok: false, checks: {} };
+    people.push({
+      entity, erased: gone.ok === true, proved: proof.ok === true, checks: proof.checks, tracesBefore: seen, tracesAfter: gone.ok ? traces(gone.repo, entity).total : -1,
+      outputsBefore: before.outputs, removed: gone.ok ? gone.tombstone.removed : null, influenceAfter: gone.ok ? { rows: proof.influence.rows, cells: proof.influence.cells, outputs: proof.influence.outputs } : null,
+      tombstone: gone.ok ? gone.tombstone.hash.slice(0, 12) : null,
+    });
+  }
+  // the control: customers who were not erased still influence
+  const stay = control.map((entity) => { const i = influence(start, source, entity, probes, behave); return { entity, same: i.same, outputs: i.outputs, rows: i.rows, cells: i.cells }; });
+  // erased one after another in the same repository: each proof still holds at the end
+  let seq = full.repo;
+  const order = [];
+  for (const entity of erased) { const g = await erase(seq, entity, deps); order.push(g.ok === true); seq = g.ok ? g.repo : seq; }
+  const left = source.filter((e) => !erased.includes(e.entity));
+  const together = [];
+  for (const entity of erased) together.push((await verifyErasure(seq, entity, left, probes, behave)).ok === true);
+  const refused = [];
+  for (const kind of ['rows', 'history']) for (const entity of erased) {
+    const v = await verifyErasure(naive(kind, full.repo, entity, source), entity, source.filter((e) => e.entity !== entity), probes, behave);
+    refused.push({ kind, entity, rejected: v.ok === false, failed: Object.entries(v.checks).filter(([, ok]) => ok !== true).map(([k]) => k) });
+  }
+  return { v: 'e1-run/1', seed, episodes: source.length, escrowed: full.held, people, stay, sequence: { erased: order, provedAtEnd: together, tombstones: seq.tombstones.length }, naive: refused };
+}
+return { runC1, runA1, runE1 };
+})();
+
+// src/claims.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const CLAIMS = (() => {
+// claims.mjs — this build's claims, each a verdict worked out from a recorded run and nothing else. A claim with no run
+// behind it is PENDING (pass: null): never passed, never failed, by default. The bars here are the bars in CLAIMS.md,
+// written and sealed BEFORE the runs; no bar is moved after a run, and a claim that fails stays on the page, failed.
+//
+//   CLAIMS                the claims, each with its bar in words and the test that rules on its part of a run
+//   verdicts(run)         → [{ id, name, bar, pass, result }]; run = { c1, a1, e1 }, each the record src/run.mjs makes
+//   receipts(run)         → the page's receipts: [{ was, now, label }], one for each claim whose run is on file
+// Pure and total: garbage in gives pending or failed, never a throw.
+const get = (o, k) => { try { return o === null || o === undefined ? undefined : o[k]; } catch { return undefined; } };
+const list = (x) => (Array.isArray(x) ? x : []);
+const all = (xs, f) => xs.every((x) => f(x) === true);
+const ZERO = (x) => get(x, 'rows') === 0 && get(x, 'cells') === 0;
+
+const TRIALS = 30, HELD = 40, MOVES = 3, PLANTED = 30, UNRELATED = 60, NEVER = 20, ERASED = 4, CONTROL = 4, NAIVE = 8;
+
+const c1 = (run) => {
+  const t = list(get(run, 'trials')), n = t.length;
+  const exact = t.filter((x) => get(x, 'held') === HELD && get(x, 'restored') === HELD && get(x, 'stateSame') === true && get(x, 'verified') === true).length;
+  const moved = t.map((x) => get(x, 'differAfterX')).filter((d) => Number.isInteger(d));
+  const power = t.filter((x) => get(x, 'differAfterX') >= MOVES).length;
+  const pass = n === TRIALS && exact === n && power === n;
+  return { pass, result: `${exact} of ${n} trials restored the exact state and all ${HELD} held answers; after X the answers differed on ${moved.length > 0 ? Math.min(...moved) : 0} to ${moved.length > 0 ? Math.max(...moved) : 0} of ${HELD}` };
+};
+const a1 = (run) => {
+  const p = list(get(run, 'planted')), u = list(get(run, 'unrelated')), nv = list(get(run, 'never')), h = list(get(run, 'held')), rel = get(run, 'released');
+  const own = (x) => get(x, 'status') === 'adopted' && get(x, 'rowsMatch') === true && get(x, 'cellsMatch') === true && get(x, 'exact') === true && get(x, 'targeted') === true;
+  const planted = p.filter(own).length, quiet = u.filter((x) => own(x) && get(x, 'touchesPlanted') === 0).length;
+  const none = nv.filter((x) => get(x, 'status') === 'unknown' && ZERO(x)).length, waiting = h.filter((x) => get(x, 'status') === 'held' && ZERO(x)).length;
+  const freed = get(rel, 'status') === 'adopted' && get(rel, 'rows') > 0 && get(rel, 'stillHeld') === 'held';
+  const pass = p.length === PLANTED && planted === PLANTED && u.length === UNRELATED && quiet === UNRELATED && nv.length === NEVER && none === NEVER && h.length === 2 && waiting === 2 && freed && get(run, 'verified') === true;
+  return { pass, result: `${planted} of ${p.length} planted items named exactly; ${quiet} of ${u.length} unrelated items touch no planted row; ${none} of ${nv.length} never-seen items and ${waiting} of ${h.length} held items name nothing` };
+};
+const e1 = (run) => {
+  const p = list(get(run, 'people')), s = list(get(run, 'stay')), q = get(run, 'sequence'), nv = list(get(run, 'naive'));
+  const gone = p.filter((x) => get(x, 'erased') === true && get(x, 'proved') === true && get(x, 'tracesAfter') === 0 && get(x, 'tracesBefore') > 0 && get(x, 'outputsBefore') >= 1
+    && get(get(x, 'influenceAfter'), 'rows') === 0 && get(get(x, 'influenceAfter'), 'cells') === 0 && get(get(x, 'influenceAfter'), 'outputs') === 0).length;
+  const stay = s.filter((x) => get(x, 'same') === false && get(x, 'outputs') >= 1).length, refused = nv.filter((x) => get(x, 'rejected') === true).length;
+  const chain = list(get(q, 'erased')).length === ERASED && all(list(get(q, 'erased')), (x) => x) && all(list(get(q, 'provedAtEnd')), (x) => x) && list(get(q, 'provedAtEnd')).length === ERASED && get(q, 'tombstones') === ERASED;
+  const pass = p.length === ERASED && gone === ERASED && s.length === CONTROL && stay === CONTROL && nv.length === NAIVE && refused === NAIVE && chain;
+  return { pass, result: `${gone} of ${p.length} erased customers influence nothing by re-derivation; ${stay} of ${s.length} customers not erased still influence; ${refused} of ${nv.length} naive erasures refused` };
+};
+
+const CLAIMS = [
+  { id: 'C1', part: 'c1', name: 'Revert restores the exact prior behaviour', test: c1,
+    bar: `in each of ${TRIALS} trials the agent learns X and two more things; reverting to just before X gives back the identical state and the identical answer on all ${HELD} held queries. Control: after X, at least ${MOVES} of the ${HELD} answers differ, in every trial` },
+  { id: 'A1', part: 'a1', name: 'Attribution pinpoints what an item changed', test: a1,
+    bar: `for each of ${PLANTED} planted items, attribution names exactly the memory rows and adapter cells it moved, with the amount each moved, and taking it out alone moves only those. Control: ${UNRELATED} unrelated items touch no planted row and show only their own; ${NEVER} items never ingested and 2 held in escrow name nothing; one released from escrow is named` },
+  { id: 'E1', part: 'e1', name: 'An erased customer influences nothing', test: e1, waits: 'sealed and pushed; the run waits for Simon\'s seal',
+    bar: `for each of ${ERASED} customers erased (two with items waiting in escrow): no trace of the name is left anywhere, the tombstone verifies, and the learned state is exactly the state re-derived with that customer left out, so no row, cell or output depends on them. Control: ${CONTROL} customers not erased still influence outputs; ${NAIVE} naive erasures are refused by the same proof` },
+];
+
+function verdicts(run) {
+  return CLAIMS.map((c) => {
+    const part = get(run, c.part);
+    if (part === null || typeof part !== 'object') return { id: c.id, name: c.name, bar: c.bar, pass: null, result: c.waits ?? 'the run has not been made' };
+    let r;
+    try { r = c.test(part); } catch { r = { pass: false, result: 'the record cannot be read' }; }
+    return { id: c.id, name: c.name, bar: c.bar, pass: r.pass === true, result: r.result };
+  });
+}
+
+function receipts(run) {
+  const out = [], c = get(run, 'c1'), a = get(run, 'a1'), e = get(run, 'e1');
+  if (c !== null && typeof c === 'object') {
+    const t = list(get(c, 'trials')), moved = t.map((x) => get(x, 'differAfterX')).filter((d) => Number.isInteger(d)), back = t.filter((x) => get(x, 'restored') === HELD).length;
+    out.push({ was: `${moved.length > 0 ? Math.min(...moved) : 0}+ of ${HELD}`, now: `${back} of ${t.length}`, label: `held answers changed by learning X, then trials where the revert gave every one back` });
+  }
+  if (a !== null && typeof a === 'object') {
+    const p = list(get(a, 'planted'));
+    out.push({ was: `${p.length} planted`, now: `${p.filter((x) => get(x, 'rowsMatch') === true && get(x, 'cellsMatch') === true).length} pinpointed`, label: 'planted items, then those whose rows and adapter cells attribution named exactly' });
+  }
+  if (e !== null && typeof e === 'object') {
+    const p = list(get(e, 'people'));
+    out.push({ was: `${p.reduce((n, x) => n + (get(x, 'outputsBefore') > 0 ? get(x, 'outputsBefore') : 0), 0)} outputs`, now: `${p.reduce((n, x) => n + (get(get(x, 'influenceAfter'), 'outputs') > 0 ? get(get(x, 'influenceAfter'), 'outputs') : 0), 0)} outputs`, label: 'probe outputs the erased customers influenced, before and after the erasure' });
+  }
+  return out;
+}
+return { TRIALS, CLAIMS, verdicts, receipts };
+})();
+
+// app.js — the page. The kernels above it are this build's gated code, inlined byte for byte; the house kit draws.
+// Every number it writes is worked out here from data/run.json by src/claims.mjs. With no run, it says "sealing now".
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
+const SEALING = '<span class="tag gd">sealing now</span>';
+const S = { run: null, verdicts: [], crystal: null };
+
+function render() {
+  S.verdicts = CLAIMS.verdicts(S.run);
+  const rc = CLAIMS.receipts(S.run);
+  $('receipts').innerHTML = rc.length ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>`;
+  $('claimStack').innerHTML = S.verdicts.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  const n = (p) => S.verdicts.filter((v) => v.pass === p).length;
+  $('facet').innerHTML = S.run ? `${n(true)} claims passed · ${n(false)} failed and kept · point at a face` : 'Sealing now · the gold faces are its claims';
+  if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (S.verdicts[i] ? (S.verdicts[i].pass === true ? 1 : S.verdicts[i].pass === false ? 3 : 2) : 0)));
+}
+function rejudge() {
+  const again = CLAIMS.verdicts(S.run);
+  $('rejudgeOut').innerHTML = S.run ? `<span class="pass">Judged again here.</span> ${again.map((v) => `${v.id} ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL' : 'pending'}`).join(', ')}` : 'There is no recorded run yet: every claim is pending.';
+}
+const ready = (async () => {
+  const published = await getJSON('data/published.json');
+  S.run = published && published.run ? await getJSON('data/run.json') : null;   // asked for only when it is on file
+  render();
+  $('rejudge').addEventListener('click', rejudge);
+  S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
+  if (S.crystal) { render(); S.crystal.onHover((i) => { const v = S.verdicts[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'sealing now'} · ${esc(v.result)}`; }); HOUSE.bindScroll(S.crystal, 0.9); }
+  HOUSE.reveal(document); HOUSE.light(document);
+})();
+window.__build = { ready, S, render, rejudge };
+</script>
+</body>
+</html>
