@@ -1,0 +1,15 @@
+Git Revert for AI: code under the MIT licence (LICENSE), copyright Simon Gant.
+
+- vendor/organs/roll.mjs and genome-spec.mjs are the roll engine and its sealed contract from sjgant80-hub/house-standard
+  (commit d75ace0), MIT, copyright Simon Gant, byte for byte.
+- vendor/organs/escrow.mjs is the immune kernel's escrow from sjgant80-hub/sovereign-mind (commit 7d62fe0), MIT,
+  copyright Simon Gant, byte for byte.
+- vendor/organs/cost.mjs is the cost kernel (wage parser) of sjgant80-hub/assertion-store (commit 49f4796), MIT,
+  copyright Simon Gant, byte for byte. The verified-only memory rule is that store's.
+- genome/io.mjs, judge.mjs, lane.mjs, health.mjs and tombstone.mjs are the estate genome's hook template
+  (sjgant80-hub/estate-genome), MIT, copyright Simon Gant, byte for byte.
+- vendor/house holds the house kit (the crystal, the page script, the ship gate); vendor/fonts holds Fraunces, Hanken
+  Grotesk and JetBrains Mono (variable, latin), each under the SIL Open Font Licence 1.1, each folder carrying its licence.
+- costs/ holds snapshots of the U.S. Bureau of Labor Statistics' Occupational Employment and Wage Statistics (public API),
+  public domain; cite the Bureau of Labor Statistics.
+- The architecture the estate builds on is the Konomi architecture, created by Thomas Frumkin.

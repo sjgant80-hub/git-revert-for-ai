@@ -4,25 +4,38 @@
 
 Version control, instant rollback and provable erasure for an agent that keeps learning.
 
-| | |
+| Claim | Result |
 | --- | --- |
-| **sealing now** | the first sealed run: its number appears here when it lands, pass or fail |
+| **C1** · revert restores the exact prior behaviour | see the live page: sealed, then run |
+| **A1** · attribution pinpoints what an item changed | see the live page: sealed, then run |
+| **E1** · an erased customer influences nothing | sealed and pushed; **the run waits for Simon's seal** |
+
+Every number is a receipt on the live page, re-derivable in your browser. A claim is written, committed and pushed
+before its run (the commit is the seal), and a failed claim stays on the page, in red.
 
 ```
 node --test test/*.test.mjs     # the tests, the page build, the house standard
 node scripts/make-page.mjs      # build index.html from page/ and the kernels
-node scripts/seal.mjs           # freeze the kernels and the claims, before the run
+node scripts/seal.mjs           # freeze the kernels and the claims, before the runs
+node scripts/run.mjs c1         # make a sealed run (refuses until the seal commit is on GitHub)
 ```
 
 <details><summary>How it is built</summary>
 
-Built from [the house standard](https://github.com/sjgant80-hub/house-standard): a crystal hero, receipts, a stack,
-a glass that runs on your device, and limits one click away. Claims are registered in [CLAIMS.md](CLAIMS.md) before
-the run, a seal freezes everything that can change a result, every kernel is mutation-gated, and the page re-derives
-every number in your browser.
+Built from [the house standard](https://github.com/sjgant80-hub/house-standard). The three deltas are
+`src/learned-checkpoint.mjs` (checkpoint, branch and revert the learned state), `src/attribution.mjs` (which rows and
+adapter cells an item moved) and `src/erasure.mjs` (rebuild history without an entity; a hash-attested tombstone and a
+re-derivation). `src/synth.mjs` is a made-up agent and made-up customers, `src/run.mjs` the three runs, `src/claims.mjs`
+the verdicts; `src/saving.mjs` is the page's cost line. Claims and their controls: [CLAIMS.md](CLAIMS.md).
+
+Reused, byte for byte, in `vendor/organs`: the roll engine and its sealed contract (`roll.mjs`, `genome-spec.mjs`, from
+house-standard at d75ace0), the immune kernel's escrow (`escrow.mjs`, sovereign-mind at 7d62fe0) and the assertion
+store's wage parser (`cost.mjs`, assertion-store at 49f4796). Memory is verified-only, the assertion store's rule.
+
+Every kernel is mutation-gated with [witness](https://github.com/sjgant80-hub/witness) v0.7: every mutant killed,
+nothing baselined (counts in `data/gates.json`, re-checked in CI). The runs use made-up data only.
 
 </details>
 
-MIT licence (holder Simon Gant). Built by Kar. Supplied by [AI Native Solutions](https://www.ai-nativesolutions.com).
-
-Powered by the Konomi architecture, created by Thomas Frumkin.
+MIT licence, holder Simon Gant. Supplied by [AI Native Solutions](https://www.ai-nativesolutions.com). Powered by the
+Konomi architecture, created by Thomas Frumkin.
