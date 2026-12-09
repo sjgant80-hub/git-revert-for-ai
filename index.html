@@ -214,7 +214,7 @@ details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:v
   <div class="wrap">
     <p class="kline reveal">The result</p>
     <h2 class="claim reveal">Sealed runs. <b>Every number re-derived here.</b></h2>
-    <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="was">22+ of 40</span><span class="arrow">→</span><span class="now">30 of 30</span></div><div class="lab">held answers changed by learning X, then trials where the revert gave every one back</div><a class="src" href="data/run-c1.json">receipt: the recorded C1 run ↗</a></div><div class="stat reveal"><div class="n"><span class="was">30 planted</span><span class="arrow">→</span><span class="now">30 pinpointed</span></div><div class="lab">planted items, then those whose rows and adapter cells attribution named exactly</div><a class="src" href="data/run-a1.json">receipt: the recorded A1 run ↗</a></div><div class="stat reveal"><div class="n"><span class="wait">waiting</span></div><div class="lab">E1, erasure: sealed and pushed. Its run waits for Simon's seal. <span class="tag gd">sealing now</span></div></div></div>
+    <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="was">22+ of 40</span><span class="arrow">→</span><span class="now">30 of 30</span></div><div class="lab">held answers that learning X changed (the fewest, across trials), then the trials in which the revert gave every one back</div><a class="src" href="data/run-c1.json">receipt: the recorded C1 run ↗</a></div><div class="stat reveal"><div class="n"><span class="was">30 planted</span><span class="arrow">→</span><span class="now">30 pinpointed</span></div><div class="lab">planted items, then those whose rows and adapter cells attribution named exactly</div><a class="src" href="data/run-a1.json">receipt: the recorded A1 run ↗</a></div><div class="stat reveal"><div class="n"><span class="wait">waiting</span></div><div class="lab">E1, erasure: sealed and pushed. Its run waits for Simon's seal. <span class="tag gd">sealing now</span></div></div></div>
   </div>
 </section>
 
@@ -2295,10 +2295,11 @@ return { TRIALS, CLAIMS, verdicts, receipts };
 // button runs the same kernels the sealed runs used. With no run on file, a claim says "sealing now".
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
-const getText = async (p) => { try { const r = await fetch(p); return r.ok ? await r.text() : null; } catch { return null; } };
+const getJSON = async (p) => { try { const r = await fetch(p, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } };
+const getText = async (p) => { try { const r = await fetch(p, { cache: 'no-cache' }); return r.ok ? await r.text() : null; } catch { return null; } };
 const SEALING = '<span class="tag gd">sealing now</span>';
 const PARTS = ['c1', 'a1', 'e1'];
+const LABELS = { c1: 'held answers that learning X changed (the fewest, across trials), then the trials in which the revert gave every one back', e1: 'probe outputs the erased customers influenced, before and after the erasure' };
 const S = { run: { c1: null, a1: null, e1: null }, gates: null, wages: {}, crystal: null };
 const bind = (key, text) => { for (const e of document.querySelectorAll(`[data-bind="${key}"]`)) e.textContent = text; };
 const money = (cents) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -2308,7 +2309,7 @@ function render() {
   const v = CLAIMS.verdicts(S.run), rc = CLAIMS.receipts(S.run), present = PARTS.filter((p) => S.run[p]);
   const waiting = S.run.e1 ? '' : `<div class="stat reveal"><div class="n"><span class="wait">waiting</span></div><div class="lab">E1, erasure: sealed and pushed. Its run waits for Simon's seal. ${SEALING}</div></div>`;
   $('receipts').innerHTML = rc.length
-    ? rc.map((r, i) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="data/run-${present[i]}.json">receipt: the recorded ${present[i].toUpperCase()} run ↗</a></div>`).join('') + waiting
+    ? rc.map((r, i) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(LABELS[present[i]] || r.label)}</div><a class="src" href="data/run-${present[i]}.json">receipt: the recorded ${present[i].toUpperCase()} run ↗</a></div>`).join('') + waiting
     : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>${waiting}`;
   $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span><span>Bar: ${esc(x.bar)}</span>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
   const n = (p) => v.filter((x) => x.pass === p).length;
@@ -2367,7 +2368,7 @@ async function tryAttribute() {
   const cells = (xs) => xs.map((x) => `<code>${esc(x.t)}[${esc(x.i)}]</code> ${x.by > 0 ? '+' : '−'}${Math.abs(x.by)}`).join(', ');
   out.innerHTML = `Item <code>plant-demo</code>, among ${w.episodes.length} others. It touches cells that earlier items moved, and later items touch them too.<br>`
     + `<b>Attribution names</b> rows ${a.rows.map((r) => `<code>${esc(r)}</code>`).join(', ')} and cells ${cells(a.cells)}<br>`
-    + `what the item says it moved matches ${tick(a.exact)} · ${a.overlaps.length} later items touched the same ground<br>`
+    + `what the item says it moved matches ${tick(a.exact)} · ${a.overlaps.length} later ${a.overlaps.length === 1 ? 'item' : 'items'} touched the same ground<br>`
     + `taking it out alone moves ${d.rows.length} rows and ${d.cells.length} cells, which are exactly those ${tick(JSON.stringify(d.rows.map((r) => r.id)) === JSON.stringify(fp.rows) && d.cells.length === fp.cells.length)}`;
 }
 function rejudge() {
