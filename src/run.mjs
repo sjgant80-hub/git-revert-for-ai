@@ -13,6 +13,7 @@ import { canon } from '../vendor/organs/genome-spec.mjs';
 const same = (a, b) => canon(a) === canon(b);
 const count = (xs, f) => xs.filter(f).length;
 const pad = (n, w) => String(n).padStart(w, '0');
+const UNRELATED = 60;   // the bar's count of unrelated items (src/claims.mjs): the first sixty episodes of the world
 
 export const SEEDS = Object.freeze({ c1: 1209100, a1: 1209200, e1: 1209300 });
 
@@ -75,7 +76,7 @@ export function plant(next, state, id, facts) {
   return { id, entity: 'source-' + id, rows, delta: { W: cells } };
 }
 
-export async function runA1(seed, planted = 30, entities = 20, hands = {}) {
+export async function runA1(seed, planted = 30, entities = 25, hands = {}) {
   const next = rng(seed), world = makeWorld(seed, entities), facts = {}, deps = { check: check(facts), suspect: (ep) => ep.id.startsWith('held-') };
   const slots = new Set(Array.from({ length: planted }, (_, k) => Math.floor(((k + next(1000) / 1000) * world.episodes.length) / planted)));
   let repo = (await newRepo('git-revert-for-ai')).repo, p = 0;
@@ -103,7 +104,7 @@ export async function runA1(seed, planted = 30, entities = 20, hands = {}) {
   return {
     v: 'a1-run/1', seed, episodes: world.episodes.length, verified: (await verifyRepo(repo)).ok === true,
     planted: plantedEps.map(judge),
-    unrelated: world.episodes.map((e) => ({ ...judge(e), touchesPlanted: count(attribute(repo, e.id).rows, (r) => plantedRows.has(r)) })),
+    unrelated: world.episodes.slice(0, UNRELATED).map((e) => ({ ...judge(e), touchesPlanted: count(attribute(repo, e.id).rows, (r) => plantedRows.has(r)) })),
     never: never.map((a) => ({ status: a.status, rows: a.rows.length, cells: a.cells.length })),
     held: heldNow.map((a) => ({ status: a.status, rows: a.rows.length, cells: a.cells.length })),
     released: { status: released.status, rows: released.rows.length, stillHeld: still.status },

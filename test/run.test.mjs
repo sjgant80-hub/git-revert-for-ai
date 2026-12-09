@@ -112,3 +112,11 @@ test('attribution that does not hold is recorded as a failure, not hidden', asyn
   assert.equal(flags(fine).every((f) => f[0] && f[1] && f[2] && f[3]), true);
   assert.equal(K.verdicts({ a1: cells })[1].pass, false);
 });
+
+test('the world is big enough for the bar: sixty unrelated items, whatever the seed', async () => {
+  const a = await R.runA1(4343, 30);
+  assert.equal(a.unrelated.length, K.UNRELATED);
+  assert.equal(a.episodes >= K.UNRELATED, true);
+  assert.equal(a.unrelated.every((u) => own(u) && u.touchesPlanted === 0), true);
+  assert.equal(K.verdicts({ a1: a })[1].pass, true, K.verdicts({ a1: a })[1].result);
+});
