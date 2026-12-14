@@ -1,0 +1,39 @@
+{
+ "v": "git-revert-for-ai-scale/1",
+ "note": "sizes are exact for the seeded made-up world; times are one run on a shared machine, indicative only",
+ "seed": 31,
+ "rows": [
+  {
+   "episodes": 25,
+   "snapshots": 26,
+   "bytes": 202992,
+   "revertMs": 287,
+   "attributeMs": 11,
+   "revertedTo": "453a634e0147"
+  },
+  {
+   "episodes": 54,
+   "snapshots": 55,
+   "bytes": 880910,
+   "revertMs": 996,
+   "attributeMs": 12,
+   "revertedTo": "e688d3f04dea"
+  },
+  {
+   "episodes": 105,
+   "snapshots": 106,
+   "bytes": 3208586,
+   "revertMs": 2490,
+   "attributeMs": 24,
+   "revertedTo": "63af12b5f40b"
+  },
+  {
+   "episodes": 213,
+   "snapshots": 214,
+   "bytes": 12594625,
+   "revertMs": 5963,
+   "attributeMs": 26,
+   "revertedTo": "af358c3b6629"
+  }
+ ]
+}

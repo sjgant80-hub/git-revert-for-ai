@@ -9,8 +9,8 @@ const SEALING = '<span class="tag gd">sealing now</span>';
 const WAITING = '<span class="tag gd">sealed · waiting for Simon\'s seal</span>';
 const PARTS = ['c1', 'a1', 'e1'];
 const SCOPE = { E1: 'Scope: the repository passed in; the name as written. Not outputs, logs, copies or other stores.' };
-const LABELS = { c1: 'held answers X changed per trial, then trials where the revert gave every one back', a1: 'planted items, then those whose rows and adapter cells attribution named exactly (a consistency check of the ledger)', e1: 'probe outputs the erased customers influenced, before and after the erasure' };
-const S = { run: { c1: null, a1: null, e1: null }, gates: null, wages: {}, crystal: null };
+const LABELS = { c1: 'trials in which the revert gave back the exact state and every held answer. Learning X had changed 22 to 32 of the 40 answers.', a1: 'planted items, then those whose rows and adapter cells attribution named exactly (a consistency check of the ledger)', e1: 'probe outputs the erased customers influenced, before and after the erasure' };
+const S = { scale: null, run: { c1: null, a1: null, e1: null }, gates: null, wages: {}, crystal: null };
 const bind = (key, text) => { for (const e of document.querySelectorAll(`[data-bind="${key}"]`)) e.textContent = text; };
 const money = (cents) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const hours = (minutes) => `${(minutes / 60).toLocaleString('en-US', { maximumFractionDigits: 1 })} hours`;
@@ -19,12 +19,12 @@ function render() {
   const v = CLAIMS.verdicts(S.run), rc = CLAIMS.receipts(S.run), present = PARTS.filter((p) => S.run[p]);
   const waiting = S.run.e1 ? '' : `<div class="stat reveal"><div class="n" style="font-size:clamp(18px,5.2cqi,38px)"><span class="wait">waiting</span></div><div class="lab">E1, erasure: the claim, its bar and its control are sealed and pushed. The run waits for its owner. ${WAITING}</div><a class="src" href="https://github.com/sjgant80-hub/git-revert-for-ai/blob/main/CLAIMS.md">the sealed claim ↗</a></div>`;
   $('receipts').innerHTML = rc.length
-    ? rc.map((r, i) => `<div class="stat reveal"><div class="n" style="font-size:clamp(18px,5.2cqi,38px)"><span class="was">${esc(r.was.replace('+ of', ' or more of'))}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(LABELS[present[i]] || r.label)}</div><a class="src" href="data/run-${present[i]}.json">receipt: the recorded ${present[i].toUpperCase()} run ↗</a></div>`).join('') + waiting
+    ? rc.map((r, i) => `<div class="stat reveal"><div class="n" style="font-size:clamp(18px,5.2cqi,38px)">${present[i] === 'c1' ? '' : `<span class="was">${esc(r.was)}</span><span class="arrow">→</span>`}<span class="now">${esc(r.now)}</span></div><div class="lab">${esc(LABELS[present[i]] || r.label)}</div><a class="src" href="data/run-${present[i]}.json">receipt: the recorded ${present[i].toUpperCase()} run ↗</a></div>`).join('') + waiting
     : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>${waiting}`;
   $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : WAITING}</div></div>`).join('');
-  $('bars').innerHTML = `<details class="honest"><summary>The bars and controls, word for word</summary><div class="in">${v.map((x) => `<p><b>${x.id} · ${esc(x.name)}.</b> Bar: ${esc(x.bar)}.${SCOPE[x.id] ? ' ' + esc(SCOPE[x.id]) : ''}</p>`).join('')}</div></details>`;
+  $('bars').innerHTML = `<details class="honest"><summary>The pass marks and controls, word for word</summary><div class="in">${v.map((x) => `<p><b>${x.id} · ${esc(x.name)}.</b> Bar: ${esc(x.bar)}.${SCOPE[x.id] ? ' ' + esc(SCOPE[x.id]) : ''}</p>`).join('')}</div></details>`;
   const n = (p) => v.filter((x) => x.pass === p).length;
-  $('facet').innerHTML = `${n(true)} claims passed, self-checked · ${n(false)} failed and kept · ${n(null)} sealed, waiting · point at a face`;
+  $('facet').innerHTML = `${n(true)} claims passed (by the supplier's own code) · ${n(false)} failed · ${n(null)} sealed, not yet run · hover a face of the crystal`;
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (v[i] ? (v[i].pass === true ? 1 : v[i].pass === false ? 3 : 2) : 0)));
   const g = S.gates;
   bind('gateKilled', g ? String(g.killed) : '0'); bind('gateTotal', g ? String(g.total) : '0'); bind('gateFiles', g ? String(Object.keys(g.files).length) : '0');
@@ -179,11 +179,19 @@ const deskPlan = () => desk(async (d, e, out) => {
   out.innerHTML = `<b>If ${esc(e)} asked to be erased</b>, the rebuild would remove ${p.episodes} items, ${p.entries} ledger entries and ${p.snapshots} snapshots, and leave the name written nowhere (it is written ${pl(p.traces, 'time')} today). ${p.rows} rows, ${p.cells} cells and ${pl(p.outputs, 'test answer')} depend on them now.<br><span class="tag gd">plan only · nothing was removed</span> The erasure claim (E1) is sealed and its run waits for its owner, Simon Gant.`;
 });
 
+// the measured size of the ledger and the time to revert (data/scale.json: sizes exact, times one run on a shared machine)
+function scaleTable() {
+  const s = S.scale, mb = (b) => (b / 1e6 >= 10 ? (b / 1e6).toFixed(0) : (b / 1e6).toFixed(1)) + ' MB';
+  $('scale').innerHTML = s && s.rows ? 'A whole snapshot is kept for every learning step, so the ledger grows with the square of the steps: ' + s.rows.map((r) => `${r.episodes} steps, ${mb(r.bytes)}, revert ${(r.revertMs / 1000).toFixed(1)} s`).join('; ') + '. Sizes are exact for the seeded made-up world; times are one run on a shared machine, indicative only. Attributing one item took under 30 ms throughout. A production build would store differences.' : 'The size of the ledger and the time to revert are measured when this page opens.';
+}
+
 const ready = (async () => {
   const published = await getJSON('data/published.json');
   for (const p of PARTS) S.run[p] = published && Array.isArray(published.parts) && published.parts.includes(p) ? await getJSON(`data/run-${p}.json`) : null;   // asked for only when it is on file
   S.gates = await getJSON('data/gates.json');
+  S.scale = await getJSON('data/scale.json');
   render();
+  scaleTable();
   await loadCalc();
   $('tryRevert').addEventListener('click', tryRevert);
   $('tryAttribute').addEventListener('click', tryAttribute);

@@ -36,7 +36,7 @@ house-standard at d75ace0), the immune kernel's escrow (`escrow.mjs`, sovereign-
 store's wage parser (`cost.mjs`, assertion-store at 49f4796). Memory is verified-only, the assertion store's rule.
 
 Every kernel and the desk are mutation-gated with [witness](https://github.com/sjgant80-hub/witness) v0.7: every mutant killed,
-nothing baselined (counts in `data/gates.json`, re-checked in CI). WALKTHROUGH.md records the simulated buyer readers and what changed. The runs use made-up data only.
+nothing baselined (counts in `data/gates.json`, re-checked in CI). WALKTHROUGH.md records the simulated buyer readers and what changed. `scripts/scale.mjs` measures ledger size and revert time into `data/scale.json`. The runs use made-up data only.
 
 </details>
 
