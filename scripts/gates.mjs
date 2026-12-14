@@ -12,6 +12,7 @@ export const GATED = [
   ['src/synth.mjs', ['test/synth.test.mjs']],
   ['src/run.mjs', ['test/run.test.mjs']],
   ['src/saving.mjs', ['test/saving.test.mjs']],
+  ['page/desk.mjs', ['test/desk.test.mjs']],
   ['src/claims.mjs', ['test/claims.test.mjs']],
   ['genome/cell.mjs', ['test/page.test.mjs']],
 ];

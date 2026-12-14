@@ -21,13 +21,16 @@ function render() {
   $('receipts').innerHTML = rc.length
     ? rc.map((r, i) => `<div class="stat reveal"><div class="n" style="font-size:clamp(18px,5.2cqi,38px)"><span class="was">${esc(r.was.replace('+ of', ' or more of'))}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(LABELS[present[i]] || r.label)}</div><a class="src" href="data/run-${present[i]}.json">receipt: the recorded ${present[i].toUpperCase()} run ↗</a></div>`).join('') + waiting
     : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>${waiting}`;
-  $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span><span>Bar: ${esc(x.bar)}</span>${SCOPE[x.id] ? `<span>${esc(SCOPE[x.id])}</span>` : ''}${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : WAITING}</div></div>`).join('');
+  $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : WAITING}</div></div>`).join('');
+  $('bars').innerHTML = `<details class="honest"><summary>The bars and controls, word for word</summary><div class="in">${v.map((x) => `<p><b>${x.id} · ${esc(x.name)}.</b> Bar: ${esc(x.bar)}.${SCOPE[x.id] ? ' ' + esc(SCOPE[x.id]) : ''}</p>`).join('')}</div></details>`;
   const n = (p) => v.filter((x) => x.pass === p).length;
   $('facet').innerHTML = `${n(true)} claims passed, self-checked · ${n(false)} failed and kept · ${n(null)} sealed, waiting · point at a face`;
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (v[i] ? (v[i].pass === true ? 1 : v[i].pass === false ? 3 : 2) : 0)));
   const g = S.gates;
   bind('gateKilled', g ? String(g.killed) : '0'); bind('gateTotal', g ? String(g.total) : '0'); bind('gateFiles', g ? String(Object.keys(g.files).length) : '0');
   trace();
+  const c = S.run.c1 && S.run.c1.trials && S.run.c1.trials[0];
+  $('ledgerDiagram').innerHTML = c && c.ledger && c.versions ? ledgerSvg(c) : 'Drawn from the recorded run when it is on file.';
 }
 
 // the trace: trial 0 of the recorded C1 run, and the first planted item of the recorded A1 run, as they were recorded
@@ -120,6 +123,62 @@ async function loadCalc() {
   if (ok) calc();
 }
 
+// the ledger of the recorded trial 0: the last six checkpoints, their real state hashes, and the revert arc
+function ledgerSvg(c) {
+  const e = c.ledger, n = e.length, bw = 124, gap = n > 1 ? (880 - 28 - n * bw) / (n - 1) : 0, y = 46, X = (i) => Math.round(14 + i * (bw + gap));
+  const word = { a: 'adopted', h: 'held', s: 'seed' }, xi = e.findIndex((s) => s.endsWith('learn-x')), V = c.versions;
+  const box = (s, i) => { const hot = i === xi, x = X(i); return `<rect x="${x}" y="${y}" width="${bw}" height="52" rx="10" fill="#06111b" stroke="${hot ? '#ffcf6a' : '#1a2c3f'}"/><text x="${x + bw / 2}" y="${y + 22}" text-anchor="middle" fill="${hot ? '#ffcf6a' : '#c9d6e2'}">${esc(s.slice(2))}</text><text x="${x + bw / 2}" y="${y + 40}" text-anchor="middle" fill="#7d93a8" font-size="10.5">${esc(word[s[0]] || s[0])}</text>`; };
+  const arrows = e.slice(1).map((s, i) => `<path d="M${X(i) + bw} ${y + 26} H${X(i + 1)}" stroke="#49e8c8" fill="none" stroke-width="1.5"/>`).join('');
+  const same = V.reverted === V.before, from = X(n - 1) + bw / 2, to = X(Math.max(xi - 1, 0)) + bw / 2, col = same ? '#49e8c8' : '#ff6b6b';
+  const arc = xi > 0 ? `<path d="M${from} ${y + 76} C${from} ${y + 150} ${to} ${y + 150} ${to} ${y + 78}" stroke="${col}" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${Math.round((from + to) / 2)}" y="${y + 156}" text-anchor="middle" fill="${col}">revert to before learn-x: ${esc(V.reverted)} ${same ? '= the state before X' : 'is NOT the state before X'}</text>` : '';
+  const hash = (i, h, fill) => `<text x="${X(i) + bw / 2}" y="${y + 70}" text-anchor="middle" fill="${fill}" font-size="10.5">state ${esc(h)}</text>`;
+  return `<svg class="diagram" viewBox="0 0 880 214" role="img" aria-label="The last six checkpoints of a recorded trial, with their state hashes, and an arc reverting to the checkpoint before X; the hash it returns to is the one before X."><g font-family="JetBrains Mono, monospace" font-size="12">${e.map(box).join('')}${arrows}${xi > 0 ? hash(xi - 1, V.before, '#c9d6e2') : ''}${hash(n - 1, V.afterX, '#ffcf6a')}${arc}</g></svg>`;
+}
+
+// ── the data-rights desk: the page's second glass ───────────────────────────────────────────────────────────────
+const who = () => $('deskWho').value;
+const deskOf = async () => { if (!S.desk) S.desk = await DESK.openDesk(21, 8); return S.desk; };
+function gridSvg(g) {
+  const cw = 24, gap = 3, left = 62, top = 20, strength = (by) => (0.4 + (Math.min(Math.abs(by), 12) / 12) * 0.6).toFixed(2);
+  const cells = g.map((row, l) => row.map((c, f) => `<rect x="${left + f * (cw + gap)}" y="${top + l * (cw + gap)}" width="${cw}" height="${cw}" rx="5" fill="${c.touched ? '#49e8c8' : c.now !== 0 ? '#3a5168' : '#0b1824'}" fill-opacity="${c.touched ? strength(c.by) : 1}" stroke="#1a2c3f"><title>answer ${l}, feature ${f}: value now ${c.now}; this customer moved it by ${c.by}</title></rect>`).join('')).join('');
+  const rows = g.map((row, l) => `<text x="${left - 8}" y="${top + l * (cw + gap) + 17}" text-anchor="end" fill="#7d93a8">answer ${l}</text>`).join('');
+  const cols = g[0].map((c, f) => (f % 4 === 0 ? `<text x="${left + f * (cw + gap) + 12}" y="12" text-anchor="middle" fill="#7d93a8">${f}</text>` : '')).join('');
+  return `<svg viewBox="0 0 ${left + 24 * (cw + gap)} ${top + 4 * (cw + gap) + 4}" role="img" aria-label="The adapter: four answers by twenty-four features. Cells this customer's items moved are bright; cells only others moved are grey."><g font-family="JetBrains Mono, monospace" font-size="10.5">${rows}${cols}${cells}</g></svg>`;
+}
+const chg = (n, total) => `${n} of ${total} test answers ${n === 1 ? 'changes' : 'change'}`;
+const pl = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+const kv = (pairs) => `<div class="kv">${pairs.map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+async function desk(fn) {
+  const out = $('deskOut');
+  out.textContent = 'Working…';
+  try { await fn(await deskOf(), who(), out); } catch (e) { out.textContent = 'The desk could not run here: ' + (e && e.message ? e.message : 'unknown error'); }
+}
+const deskWhere = () => desk(async (d, e, out) => {
+  const w = DESK.whereItWent(d, e);
+  $('deskGrid').innerHTML = gridSvg(w.grid);
+  out.innerHTML = `<b>${esc(e)}</b> taught the agent through ${w.episodes.length} items.` + kv([[w.rows.total, `memory rows (${w.rows.verified} verified; the rest are kept but influence nothing)`], [w.cells, 'adapter cells moved'], [`${w.outputs} of ${w.probes}`, 'test answers they influence'], [w.laterItems, 'later items from others touched the same cells']]) + `Because later items sit on the same cells, a bare delete of this customer's rows would not be clean.`;
+});
+const deskWithdraw = () => desk(async (d, e, out) => {
+  const w = DESK.withdraw(d, e);
+  $('deskGrid').innerHTML = '';
+  out.innerHTML = `<b>Consent withdrawn for ${esc(w.episode)}</b>, the one of ${esc(e)}'s ${w.sources} sources that moves the most answers. It comes out alone: ${pl(w.rows, 'row')} and ${pl(w.cells, 'adapter cell')}, exactly its own footprint ${tick(w.exact)}. ${w.kept} of ${w.was} items stay, and ${chg(w.outputs, d.probes.length)}.`;
+});
+const deskCorrect = () => desk(async (d, e, out) => {
+  const c = DESK.correct(d, e);
+  $('deskGrid').innerHTML = '';
+  out.innerHTML = `<b>A fact corrected.</b> The item ${esc(c.episode)} said <code>${esc(c.key)}</code> was ${c.from}. The wrong item comes out, and the right one (now ${c.to}) goes in through the same checks and passes the outside check ${tick(c.passes)}. ${c.kept} items are kept, and ${chg(c.outputs, d.probes.length)}.`;
+});
+const deskHold = () => desk(async (d, e, out) => {
+  const h = await DESK.hold(d, e);
+  $('deskGrid').innerHTML = '';
+  out.innerHTML = `<b>A new source for ${esc(e)}</b> (a fact on <code>${esc(h.key)}</code>) is held in escrow ${tick(h.held)}. While held it changes <b>${pl(h.whileHeld, 'answer')}</b>. On release it changes <b>${h.afterRelease}</b>. The ledger records ${h.entries.map(esc).join(' then ')}.`;
+});
+const deskPlan = () => desk(async (d, e, out) => {
+  const p = await DESK.planErase(d, e);
+  $('deskGrid').innerHTML = '';
+  out.innerHTML = `<b>If ${esc(e)} asked to be erased</b>, the rebuild would remove ${p.episodes} items, ${p.entries} ledger entries and ${p.snapshots} snapshots, and leave the name written nowhere (it is written ${pl(p.traces, 'time')} today). ${p.rows} rows, ${p.cells} cells and ${pl(p.outputs, 'test answer')} depend on them now.<br><span class="tag gd">plan only · nothing was removed</span> The erasure claim (E1) is sealed and its run waits for its owner, Simon Gant.`;
+});
+
 const ready = (async () => {
   const published = await getJSON('data/published.json');
   for (const p of PARTS) S.run[p] = published && Array.isArray(published.parts) && published.parts.includes(p) ? await getJSON(`data/run-${p}.json`) : null;   // asked for only when it is on file
@@ -130,9 +189,15 @@ const ready = (async () => {
   $('tryAttribute').addEventListener('click', tryAttribute);
   $('rejudge').addEventListener('click', rejudge);
   $('rerun').addEventListener('click', rerun);
+  $('deskWhere').addEventListener('click', deskWhere);
+  $('deskWithdraw').addEventListener('click', deskWithdraw);
+  $('deskCorrect').addEventListener('click', deskCorrect);
+  $('deskHold').addEventListener('click', deskHold);
+  $('deskPlan').addEventListener('click', deskPlan);
+  if (typeof navigator !== 'undefined' && navigator.serviceWorker && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   $('calc').addEventListener('input', calc);
   S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
   if (S.crystal) { render(); S.crystal.onHover((i) => { const v = CLAIMS.verdicts(S.run)[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'sealed, waiting'} · ${esc(v.result)}`; }); HOUSE.bindScroll(S.crystal, 0.9); }
   HOUSE.reveal(document); HOUSE.light(document);
 })();
-window.__build = { ready, S, render, rejudge, tryRevert, tryAttribute, rerun };
+window.__build = { ready, S, render, rejudge, tryRevert, tryAttribute, rerun, deskWhere, deskWithdraw, deskCorrect, deskHold, deskPlan };

@@ -1,0 +1,22 @@
+# AI Data Rights · Git Revert for AI
+
+> Where a customer's data went in an agent that keeps learning, what it influenced, and what happens when their rights change. The agent's learned state (memory rows and sparse adapter deltas) is kept as a hash-chained ledger of checkpoints. Three operations on it: revert to a checkpoint, attribute an item to the rows and cells it moved, and erase an entity by rebuilding history without it, with a tombstone and a verifier. Every claim was written, committed and pushed before its run; the runs are re-made byte for byte in CI and in the reader's browser.
+
+Live: https://sjgant80-hub.github.io/git-revert-for-ai/
+Repository: https://github.com/sjgant80-hub/git-revert-for-ai
+Licence: MIT (holder Simon Gant). Supplied by AI Native Solutions.
+
+## Results (made-up data only)
+- C1 PASS: 30 of 30 trials, revert restores the identical state and all 40 held-out answers; control: after X, 22 to 32 of 40 answers differed.
+- A1 PASS: 30 of 30 planted items named exactly (rows, cells, amounts); 60 of 60 unrelated items touch no planted row; 20 of 20 never-ingested and 2 of 2 escrowed items name nothing.
+- E1 (erasure) is built, unit-tested and sealed. Its run waits for its owner's seal and has not been made.
+
+## Files
+- src/learned-checkpoint.mjs, attribution.mjs, erasure.mjs: the three kernels
+- src/synth.mjs, run.mjs, claims.mjs: the made-up world, the runs, the verdicts
+- page/desk.mjs: the data-rights desk behind the page
+- data/run-c1.json, data/run-a1.json: the recorded runs; data/gates.json: the mutation-gate record
+- CLAIMS.md: the claims, bars and controls, written before the runs
+
+## Honest limits
+Made-up agent, small and additive: a real gradient-trained adapter is not a sum and was not tested. Erasure reaches the repository it is given, not copies, backups, source systems or provider logs. The ledger detects tampering but is unsigned. Checks, seeds and runs come from one supplier. Erasure is unrun. Price, service levels and data-processing terms are agreed per deployment.

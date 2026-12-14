@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sjgant80-hub.github.io/git-revert-for-ai/sitemap.xml

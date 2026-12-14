@@ -1,8 +1,8 @@
 **Live: https://sjgant80-hub.github.io/git-revert-for-ai/**
 
-# Git Revert for AI
+# AI Data Rights · Git Revert for AI
 
-Version control, instant rollback and provable erasure for an agent that keeps learning.
+Where a customer's data went in an agent that keeps learning, what it influenced, and what happens when their rights change: version control, revert, attribution and erasure for the agent's learned state.
 
 | Claim | Result |
 | --- | --- |
@@ -28,15 +28,15 @@ node scripts/run.mjs c1         # make a sealed run (refuses until the seal comm
 Built from [the house standard](https://github.com/sjgant80-hub/house-standard). The three deltas are
 `src/learned-checkpoint.mjs` (checkpoint, branch and revert the learned state), `src/attribution.mjs` (which rows and
 adapter cells an item moved) and `src/erasure.mjs` (rebuild history without an entity; a hash-attested tombstone and a
-re-derivation). `src/synth.mjs` is a made-up agent and made-up customers, `src/run.mjs` the three runs, `src/claims.mjs`
+re-derivation). `page/desk.mjs` is the page's data-rights desk (where a customer's data went; withdraw, correct, hold; a counted erasure plan that removes nothing). `src/synth.mjs` is a made-up agent and made-up customers, `src/run.mjs` the three runs, `src/claims.mjs`
 the verdicts; `src/saving.mjs` is the page's cost line. Claims and their controls: [CLAIMS.md](CLAIMS.md).
 
 Reused, byte for byte, in `vendor/organs`: the roll engine and its sealed contract (`roll.mjs`, `genome-spec.mjs`, from
 house-standard at d75ace0), the immune kernel's escrow (`escrow.mjs`, sovereign-mind at 7d62fe0) and the assertion
 store's wage parser (`cost.mjs`, assertion-store at 49f4796). Memory is verified-only, the assertion store's rule.
 
-Every kernel is mutation-gated with [witness](https://github.com/sjgant80-hub/witness) v0.7: every mutant killed,
-nothing baselined (counts in `data/gates.json`, re-checked in CI). The runs use made-up data only.
+Every kernel and the desk are mutation-gated with [witness](https://github.com/sjgant80-hub/witness) v0.7: every mutant killed,
+nothing baselined (counts in `data/gates.json`, re-checked in CI). WALKTHROUGH.md records the simulated buyer readers and what changed. The runs use made-up data only.
 
 </details>
 
