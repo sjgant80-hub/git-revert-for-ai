@@ -8,13 +8,12 @@ Where a customer's data went in an agent that keeps learning, what it influenced
 | --- | --- |
 | **C1** · revert restores the exact prior behaviour | see the live page: sealed, then run |
 | **A1** · attribution pinpoints what an item changed | see the live page: sealed, then run |
-| **E1** · an erased customer influences nothing | sealed and pushed; **the run waits for Simon's seal** |
+| **E1** · an erased customer influences nothing | **PASS**, 4 of 4 erased customers proven (run 14 Dec, after its owner released it); see the live page |
 
 Every number is a receipt on the live page, re-derivable in your browser. A claim is written, committed and pushed
 before its run (the commit is the seal), and a failed claim stays on the page, in red.
 
-To run E1 once Simon has sealed it: `node scripts/grant-e1.mjs "<his own words>"` (writes `data/e1-grant.json` for this exact
-seal), then `node scripts/run.mjs e1`, commit `data/run-e1.json`, add `e1` to `data/published.json` and rebuild the page.
+E1 was run on 14 December 2026 from the sealed seed, after its owner released it (`data/e1-grant.json` holds his words and the seal's hash). Its result is `data/run-e1.json`; the sealed `CLAIMS.md` still carries the status line it was sealed with, which `RESULTS.md` supersedes.
 
 ```
 node --test test/*.test.mjs     # the tests, the page build, the house standard

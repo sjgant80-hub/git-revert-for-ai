@@ -9,7 +9,7 @@ Licence: MIT (holder Simon Gant). Supplied by AI Native Solutions.
 ## Results (made-up data only)
 - C1 PASS: 30 of 30 trials, revert restores the identical state and all 40 held-out answers; control: after X, 22 to 32 of 40 answers differed.
 - A1 PASS: 30 of 30 planted items named exactly (rows, cells, amounts); 60 of 60 unrelated items touch no planted row; 20 of 20 never-ingested and 2 of 2 escrowed items name nothing.
-- E1 (erasure) is built, unit-tested and sealed. Its run waits for its owner's seal and has not been made.
+- E1 PASS: 4 of 4 erased made-up customers proven (no trace of the name; the state equals the one re-derived without them: 0 rows, 0 cells, 0 outputs); 4 not erased still influence; 8 of 8 naive erasures refused. Run 14 December 2026 from the sealed seed, after its owner released it.
 
 ## Files
 - src/learned-checkpoint.mjs, attribution.mjs, erasure.mjs: the three kernels
@@ -19,4 +19,4 @@ Licence: MIT (holder Simon Gant). Supplied by AI Native Solutions.
 - CLAIMS.md: the claims, bars and controls, written before the runs
 
 ## Honest limits
-Made-up agent, small and additive: a real gradient-trained adapter is not a sum and was not tested. Erasure reaches the repository it is given, not copies, backups, source systems or provider logs. The ledger detects tampering but is unsigned. Checks, seeds and runs come from one supplier. Erasure is unrun. Price, service levels and data-processing terms are agreed per deployment.
+Made-up agent, small and additive: a real gradient-trained adapter is not a sum and was not tested. Erasure reaches the repository it is given, not copies, backups, source systems or provider logs. The ledger detects tampering but is unsigned. Checks, seeds and runs come from one supplier. Price, service levels and data-processing terms are agreed per deployment.

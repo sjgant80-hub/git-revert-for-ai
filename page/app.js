@@ -24,7 +24,7 @@ function render() {
   $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : WAITING}</div></div>`).join('');
   $('bars').innerHTML = `<details class="honest"><summary>The pass marks and controls, word for word</summary><div class="in">${v.map((x) => `<p><b>${x.id} · ${esc(x.name)}.</b> Bar: ${esc(x.bar)}.${SCOPE[x.id] ? ' ' + esc(SCOPE[x.id]) : ''}</p>`).join('')}</div></details>`;
   const n = (p) => v.filter((x) => x.pass === p).length;
-  $('facet').innerHTML = `${n(true)} claims passed (by the supplier's own code) · ${n(false)} failed · ${n(null)} sealed, not yet run · hover a face of the crystal`;
+  $('facet').innerHTML = `${n(true)} claims passed (by the supplier's own code) · ${n(false)} failed${n(null) > 0 ? ` · ${n(null)} sealed, not yet run` : ''} · hover a face of the crystal`;
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (v[i] ? (v[i].pass === true ? 1 : v[i].pass === false ? 3 : 2) : 0)));
   const g = S.gates;
   bind('gateKilled', g ? String(g.killed) : '0'); bind('gateTotal', g ? String(g.total) : '0'); bind('gateFiles', g ? String(Object.keys(g.files).length) : '0');
@@ -45,7 +45,9 @@ function trace() {
     const cells = a.named.cells.map((x) => `<code>${esc(x.t)}[${esc(x.i)}]</code> by ${x.by > 0 ? '+' : '−'}${Math.abs(x.by)}`).join(', ');
     out.push(`<p><b>A1, planted item <code>${esc(a.id)}</code></b>. Attribution, read off the two checkpoints around it, names rows ${a.named.rows.map((r) => `<code>${esc(r)}</code>`).join(', ')} and cells ${cells}. Taking it out alone moved ${a.targeted ? 'only those' : 'more than those'}. ${esc(a.overlaps)} later items touched the same ground.</p>`);
   }
-  out.push(S.run.e1 ? '<p><b>E1</b> is on file: read its record above.</p>' : '<p><b>E1</b> has no trace yet: its run waits for Simon\'s seal.</p>');
+  const e = S.run.e1 && S.run.e1.people && S.run.e1.people[0];
+  if (e) out.push(`<p><b>E1, erased customer ${esc(e.entity)}</b> (the first of four, seed ${esc(S.run.e1.seed)}). Their name was written ${esc(e.tracesBefore)} times in the repository; after the erasure, ${esc(e.tracesAfter)}. The rebuild removed ${esc(e.removed.episodes)} items, ${esc(e.removed.entries)} ledger entries and ${esc(e.removed.snapshots)} snapshots; the tombstone is <code>${esc(e.tombstone)}</code>. Re-derived without them, the state is the same: ${esc(e.influenceAfter.rows)} rows, ${esc(e.influenceAfter.cells)} cells and ${esc(e.influenceAfter.outputs)} test answers differ (before, ${esc(e.outputsBefore)} answers depended on them). A naive eraser that left their adapter cells still moved ${esc(S.run.e1.naive[0].left.outputs)} answers, and was refused.</p>`);
+  else out.push('<p><b>E1</b> has no record on file.</p>');
   $('trace').innerHTML = c || a ? out.join('') : 'The recorded runs are read when this page opens.';
 }
 
@@ -90,15 +92,15 @@ function rejudge() {
 }
 async function rerun() {
   const out = $('rejudgeOut'), lines = [];
-  for (const [p, make] of [['c1', () => RUN.runC1(RUN.SEEDS.c1, 30)], ['a1', () => RUN.runA1(RUN.SEEDS.a1, 30)]]) {
+  for (const [p, make] of [['c1', () => RUN.runC1(RUN.SEEDS.c1, 30)], ['a1', () => RUN.runA1(RUN.SEEDS.a1, 30)], ['e1', () => RUN.runE1(RUN.SEEDS.e1)]]) {
     if (!S.run[p]) { lines.push(`${p.toUpperCase()}: no recorded run to compare with`); continue; }
-    out.innerHTML = `Making the ${p.toUpperCase()} run again from its seed (about half a minute)…<br>${lines.join('<br>')}`;
+    out.innerHTML = `Making the ${p.toUpperCase()} run again from its seed (about half a minute each)…<br>${lines.join('<br>')}`;
     const made = await make(), kept = { ...S.run[p] };
     delete kept.seal; delete kept.sealCommit;
     const ok = GENOME.canon(made) === GENOME.canon(kept);
     lines.push(`${p.toUpperCase()}: ${ok ? 'identical to the recorded run, byte for byte' : 'DIFFERS from the recorded run'} ${tick(ok)}`);
   }
-  out.innerHTML = `<b>Made again in this tab.</b><br>${lines.join('<br>')}<br>E1: its run waits for Simon's seal.`;
+  out.innerHTML = `<b>Made again in this tab.</b><br>${lines.join('<br>')}`;
 }
 
 // ── the cost line: published wages, assumed counts ──────────────────────────────────────────────────────────────
@@ -176,7 +178,7 @@ const deskHold = () => desk(async (d, e, out) => {
 const deskPlan = () => desk(async (d, e, out) => {
   const p = await DESK.planErase(d, e);
   $('deskGrid').innerHTML = '';
-  out.innerHTML = `<b>If ${esc(e)} asked to be erased</b>, the rebuild would remove ${p.episodes} items, ${p.entries} ledger entries and ${p.snapshots} snapshots, and leave the name written nowhere (it is written ${pl(p.traces, 'time')} today). ${p.rows} rows, ${p.cells} cells and ${pl(p.outputs, 'test answer')} depend on them now.<br><span class="tag gd">plan only · nothing was removed</span> The erasure claim (E1) is sealed and its run waits for its owner, Simon Gant.`;
+  out.innerHTML = `<b>If ${esc(e)} asked to be erased</b>, the rebuild would remove ${p.episodes} items, ${p.entries} ledger entries and ${p.snapshots} snapshots, and leave the name written nowhere (it is written ${pl(p.traces, 'time')} today). ${p.rows} rows, ${p.cells} cells and ${pl(p.outputs, 'test answer')} depend on them now.<br><span class="tag gd">plan only · nothing was removed</span> The sealed erasure run (E1) is under The result: this desk plans and never erases.`;
 });
 
 // the measured size of the ledger and the time to revert (data/scale.json: sizes exact, times one run on a shared machine)
