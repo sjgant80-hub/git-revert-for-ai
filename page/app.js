@@ -9,7 +9,7 @@ const SEALING = '<span class="tag gd">sealing now</span>';
 const WAITING = '<span class="tag gd">sealed · waiting for Simon\'s seal</span>';
 const PARTS = ['c1', 'a1', 'e1'];
 const SCOPE = { E1: 'Scope: the repository passed in; the name as written. Not outputs, logs, copies or other stores.' };
-const LABELS = { c1: 'held answers X changed in each trial, then trials in which the revert gave every one back, matching the old state exactly', a1: 'planted items, then those whose rows and adapter cells attribution named exactly (a consistency check of the ledger)', e1: 'probe outputs the erased customers influenced, before and after the erasure' };
+const LABELS = { c1: 'held answers X changed per trial, then trials where the revert gave every one back', a1: 'planted items, then those whose rows and adapter cells attribution named exactly (a consistency check of the ledger)', e1: 'probe outputs the erased customers influenced, before and after the erasure' };
 const S = { run: { c1: null, a1: null, e1: null }, gates: null, wages: {}, crystal: null };
 const bind = (key, text) => { for (const e of document.querySelectorAll(`[data-bind="${key}"]`)) e.textContent = text; };
 const money = (cents) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
