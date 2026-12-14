@@ -38,7 +38,7 @@ function trace() {
   const c = S.run.c1 && S.run.c1.trials && S.run.c1.trials[0], a = S.run.a1 && S.run.a1.planted && S.run.a1.planted[0], out = [];
   if (c) {
     const word = { a: 'adopted', h: 'hibernated', s: 'seed' };
-    out.push(`<p><b>C1, trial 0</b> (seed ${esc(c.seed)}). The last six checkpoints of the ledger, then the revert to just before <code>learn-x</code>:</p><table><tr><th>Entry</th><th>Verdict</th><th>Episode</th></tr>${c.ledger.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(word[e[0]] || e[0])}</td><td><code>${esc(e.slice(2))}</code></td></tr>`).join('')}</table>`);
+    out.push(`<p><b>C1, trial 0</b> (seed ${esc(c.seed)}). The last six checkpoints of the ledger, then the revert to just before <code>learn-x</code>:</p><table><tr><th scope="col">Entry</th><th scope="col">Verdict</th><th scope="col">Episode</th></tr>${c.ledger.map((e, i) => `<tr><td>${i + 1}</td><td>${esc(word[e[0]] || e[0])}</td><td><code>${esc(e.slice(2))}</code></td></tr>`).join('')}</table>`);
     out.push(`<p>The state before X was <code>${esc(c.versions.before)}</code>; after X and two more things, <code>${esc(c.versions.afterX)}</code>; after the revert, <code>${esc(c.versions.reverted)}</code>. ${c.stateSame ? 'The last is the first.' : 'The last is not the first.'} ${esc(c.restored)} of ${esc(c.held)} held answers came back; X had changed ${esc(c.differAfterX)} of them; ${esc(c.dropped)} episodes were dropped by the revert.</p>`);
   }
   if (a) {
@@ -202,7 +202,6 @@ const ready = (async () => {
   $('deskCorrect').addEventListener('click', deskCorrect);
   $('deskHold').addEventListener('click', deskHold);
   $('deskPlan').addEventListener('click', deskPlan);
-  if (typeof navigator !== 'undefined' && navigator.serviceWorker && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   $('calc').addEventListener('input', calc);
   S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
   if (S.crystal) { render(); S.crystal.onHover((i) => { const v = CLAIMS.verdicts(S.run)[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'sealed, waiting'} · ${esc(v.result)}`; }); HOUSE.bindScroll(S.crystal, 0.9); }
