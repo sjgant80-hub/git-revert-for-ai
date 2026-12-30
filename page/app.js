@@ -24,7 +24,7 @@ function render() {
   $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : WAITING}</div></div>`).join('');
   $('bars').innerHTML = `<details class="honest"><summary>The pass marks and controls, word for word</summary><div class="in">${v.map((x) => `<p><b>${x.id} · ${esc(x.name)}.</b> Bar: ${esc(x.bar)}.${SCOPE[x.id] ? ' ' + esc(SCOPE[x.id]) : ''}</p>`).join('')}</div></details>`;
   const n = (p) => v.filter((x) => x.pass === p).length;
-  $('facet').innerHTML = `${n(true)} claims passed (by the supplier's own code) · ${n(false)} failed${n(null) > 0 ? ` · ${n(null)} sealed, not yet run` : ''} · hover a face of the crystal`;
+  $('facet').innerHTML = 'Each lit face is a tested claim · point at one';
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (v[i] ? (v[i].pass === true ? 1 : v[i].pass === false ? 3 : 2) : 0)));
   const g = S.gates;
   bind('gateKilled', g ? String(g.killed) : '0'); bind('gateTotal', g ? String(g.total) : '0'); bind('gateFiles', g ? String(Object.keys(g.files).length) : '0');

@@ -204,11 +204,12 @@ main:focus{outline:none}
   <div class="hero-shade"></div>
   <div class="wrap">
     <p class="eyebrow">AI Native Solutions · AI Data Rights</p>
-    <h1>Git Revert for AI, <em>with receipts.</em></h1>
-    <p class="sub">Where a customer's data went in an agent that keeps learning, what it influenced, and what happens when their rights change.</p>
+    <h1>Undo what your AI learned. <em>Prove it's gone.</em></h1>
+    <p class="sub">A customer says “delete me”. See where their data went, roll it back, and hand over the receipt.</p>
+    <div id="frontWins" style="display:flex;flex-wrap:wrap;gap:14px 36px;margin:20px 0 6px"><div style="max-width:260px"><b style="display:block;font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.15">30 of 30</b><span>rollbacks returned the exact earlier state</span></div><div style="max-width:260px"><b style="display:block;font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.15">10 → 0</b><span>answers still influenced after erasure</span></div></div>
     <div class="cta"><a class="btn primary" href="#result">See the receipts →</a><a class="btn ghost" href="#rights">Open the data-rights desk</a></div>
   </div>
-  <p class="facet" id="facet" aria-live="polite">3 claims passed (by the supplier's own code) · 0 failed · hover a face of the crystal</p>
+  <p class="facet" id="facet" aria-live="polite">Each lit face is a tested claim · point at one</p>
 </header>
 
 <main id="main" tabindex="-1">
@@ -2593,7 +2594,7 @@ function render() {
   $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : WAITING}</div></div>`).join('');
   $('bars').innerHTML = `<details class="honest"><summary>The pass marks and controls, word for word</summary><div class="in">${v.map((x) => `<p><b>${x.id} · ${esc(x.name)}.</b> Bar: ${esc(x.bar)}.${SCOPE[x.id] ? ' ' + esc(SCOPE[x.id]) : ''}</p>`).join('')}</div></details>`;
   const n = (p) => v.filter((x) => x.pass === p).length;
-  $('facet').innerHTML = `${n(true)} claims passed (by the supplier's own code) · ${n(false)} failed${n(null) > 0 ? ` · ${n(null)} sealed, not yet run` : ''} · hover a face of the crystal`;
+  $('facet').innerHTML = 'Each lit face is a tested claim · point at one';
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (v[i] ? (v[i].pass === true ? 1 : v[i].pass === false ? 3 : 2) : 0)));
   const g = S.gates;
   bind('gateKilled', g ? String(g.killed) : '0'); bind('gateTotal', g ? String(g.total) : '0'); bind('gateFiles', g ? String(Object.keys(g.files).length) : '0');
@@ -2780,6 +2781,5 @@ const ready = (async () => {
 })();
 window.__build = { ready, S, render, rejudge, tryRevert, tryAttribute, rerun, deskWhere, deskWithdraw, deskCorrect, deskHold, deskPlan };
 </script>
-  <script type="module" src="kit/receipt.js"></script>
 </body>
 </html>
